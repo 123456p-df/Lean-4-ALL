@@ -1,0 +1,190 @@
+{
+  "heading": "2.3. Using Theorems and Lemmas",
+  "source": "C02_Basics.html#using-theorems-and-lemmas",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "Rewriting is great for proving equations, but what about other sorts of theorems? For example, how can we prove an inequality, like the fact that $a + e^b \\le a + e^c$ holds whenever $b \\le c$? We have already seen that theorems can be applied to arguments and hypotheses, and that the `apply` and `exact` tactics can be used to solve goals. In this section, we will make good use of these tools."
+    },
+    {
+      "type": "p",
+      "text": "Consider the library theorems `le_refl` and `le_trans`:"
+    },
+    {
+      "type": "code",
+      "text": "#check (le_refl : ∀ a : ℝ, a ≤ a)\n#check (le_trans : a ≤ b → b ≤ c → a ≤ c)"
+    },
+    {
+      "type": "p",
+      "text": "As we explain in more detail in Section 3.1, the implicit parentheses in the statement of `le_trans` associate to the right, so it should be interpreted as `a ≤ b → (b ≤ c → a ≤ c)`. The library designers have set the arguments `a`, `b` and `c` to `le_trans` implicit, so that Lean will not let you provide them explicitly (unless you really insist, as we will discuss later). Rather, it expects to infer them from the context in which they are used. For example, when hypotheses `h : a ≤ b` and `h' : b ≤ c` are in the context, all the following work:"
+    },
+    {
+      "type": "code",
+      "text": "variable (h : a ≤ b) (h' : b ≤ c)\n\n#check (le_refl : ∀ a : Real, a ≤ a)\n#check (le_refl a : a ≤ a)\n#check (le_trans : a ≤ b → b ≤ c → a ≤ c)\n#check (le_trans h : b ≤ c → a ≤ c)\n#check (le_trans h h' : a ≤ c)"
+    },
+    {
+      "type": "p",
+      "text": "The `apply` tactic takes a proof of a general statement or implication, tries to match the conclusion with the current goal, and leaves the hypotheses, if any, as new goals. If the given proof matches the goal exactly (modulo definitional equality), you can use the `exact` tactic instead of `apply`. So, all of these work:"
+    },
+    {
+      "type": "code",
+      "text": "example (x y z : ℝ) (h₀ : x ≤ y) (h₁ : y ≤ z) : x ≤ z := by\n  apply le_trans\n  · apply h₀\n  · apply h₁\n\nexample (x y z : ℝ) (h₀ : x ≤ y) (h₁ : y ≤ z) : x ≤ z := by\n  apply le_trans h₀\n  apply h₁\n\nexample (x y z : ℝ) (h₀ : x ≤ y) (h₁ : y ≤ z) : x ≤ z :=\n  le_trans h₀ h₁\n\nexample (x : ℝ) : x ≤ x := by\n  apply le_refl\n\nexample (x : ℝ) : x ≤ x :=\n  le_refl x"
+    },
+    {
+      "type": "p",
+      "text": "In the first example, applying `le_trans` creates two goals, and we use the dots to indicate where the proof of each begins. The dots are optional, but they serve to focus the goal: within the block introduced by the dot, only one goal is visible, and it must be completed before the end of the block. Here we end the first block by starting a new one with another dot. We could just as well have decreased the indentation. In the third example and in the last example, we avoid going into tactic mode entirely: `le_trans h₀ h₁` and `le_refl x` are the proof terms we need."
+    },
+    {
+      "type": "p",
+      "text": "Here are a few more library theorems:"
+    },
+    {
+      "type": "code",
+      "text": "#check (le_refl : ∀ a, a ≤ a)\n#check (le_trans : a ≤ b → b ≤ c → a ≤ c)\n#check (lt_of_le_of_lt : a ≤ b → b < c → a < c)\n#check (lt_of_lt_of_le : a < b → b ≤ c → a < c)\n#check (lt_trans : a < b → b < c → a < c)"
+    },
+    {
+      "type": "p",
+      "text": "Use them together with `apply` and `exact` to prove the following:"
+    },
+    {
+      "type": "code",
+      "text": "example (h₀ : a ≤ b) (h₁ : b < c) (h₂ : c ≤ d) (h₃ : d < e) : a < e := by\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "In fact, Lean has a tactic that does this sort of thing automatically:"
+    },
+    {
+      "type": "code",
+      "text": "example (h₀ : a ≤ b) (h₁ : b < c) (h₂ : c ≤ d) (h₃ : d < e) : a < e := by\n  linarith"
+    },
+    {
+      "type": "p",
+      "text": "The `linarith` tactic is designed to handle linear arithmetic."
+    },
+    {
+      "type": "code",
+      "text": "example (h : 2 * a ≤ 3 * b) (h' : 1 ≤ a) (h'' : d = 2) : d + a ≤ 5 * b := by\n  linarith"
+    },
+    {
+      "type": "p",
+      "text": "In addition to equations and inequalities in the context, `linarith` will use additional inequalities that you pass as arguments. In the next example, `exp_le_exp.mpr h'` is a proof of `exp b ≤ exp c`, as we will explain in a moment. Notice that, in Lean, we write `f x` to denote the application of a function `f` to the argument `x`, exactly the same way we write `h x` to denote the result of applying a fact or theorem `h` to the argument `x`. Parentheses are only needed for compound arguments, as in `f (x + y)`. Without the parentheses, `f x + y` would be parsed as `(f x) + y`."
+    },
+    {
+      "type": "code",
+      "text": "example (h : 1 ≤ a) (h' : b ≤ c) : 2 + a + exp b ≤ 3 * a + exp c := by\n  linarith [exp_le_exp.mpr h']"
+    },
+    {
+      "type": "p",
+      "text": "Here are some more theorems in the library that can be used to establish inequalities on the real numbers."
+    },
+    {
+      "type": "code",
+      "text": "#check (exp_le_exp : exp a ≤ exp b ↔ a ≤ b)\n#check (exp_lt_exp : exp a < exp b ↔ a < b)\n#check (log_le_log : 0 < a → a ≤ b → log a ≤ log b)\n#check (log_lt_log : 0 < a → a < b → log a < log b)\n#check (add_le_add : a ≤ b → c ≤ d → a + c ≤ b + d)\n#check (add_le_add_right : a ≤ b → ∀ c, c + a ≤ c + b)\n#check (add_le_add_left : a ≤ b → ∀ c, a + c ≤ b + c)\n#check (add_lt_add_of_le_of_lt : a ≤ b → c < d → a + c < b + d)\n#check (add_lt_add_of_lt_of_le : a < b → c ≤ d → a + c < b + d)\n#check (add_lt_add_right : a < b → ∀ c, c + a < c + b)\n#check (add_lt_add_left : a < b → ∀ c, a + c < b + c)\n#check (add_nonneg : 0 ≤ a → 0 ≤ b → 0 ≤ a + b)\n#check (add_pos : 0 < a → 0 < b → 0 < a + b)\n#check (add_pos_of_pos_of_nonneg : 0 < a → 0 ≤ b → 0 < a + b)\n#check (exp_pos : ∀ a, 0 < exp a)\n#check add_le_add_right"
+    },
+    {
+      "type": "p",
+      "text": "Some of the theorems, `exp_le_exp`, `exp_lt_exp` use a bi-implication, which represents the phrase “if and only if.” (You can type it in VS Code with `\\lr` or `\\iff`). We will discuss this connective in greater detail in the next chapter. Such a theorem can be used with `rw` to rewrite a goal to an equivalent one:"
+    },
+    {
+      "type": "code",
+      "text": "example (h : a ≤ b) : exp a ≤ exp b := by\n  rw [exp_le_exp]\n  exact h"
+    },
+    {
+      "type": "p",
+      "text": "In this section, however, we will use the fact that if `h : A ↔ B` is such an equivalence, then `h.mp` establishes the forward direction, `A → B`, and `h.mpr` establishes the reverse direction, `B → A`. Here, `mp` stands for “modus ponens” and `mpr` stands for “modus ponens reverse.” You can also use `h.1` and `h.2` for `h.mp` and `h.mpr`, respectively, if you prefer. Thus the following proof works:"
+    },
+    {
+      "type": "code",
+      "text": "example (h₀ : a ≤ b) (h₁ : c < d) : a + exp c + e < b + exp d + e := by\n  apply add_lt_add_of_lt_of_le\n  · apply add_lt_add_of_le_of_lt h₀\n    apply exp_lt_exp.mpr h₁\n  apply le_refl"
+    },
+    {
+      "type": "p",
+      "text": "The first line, `apply add_lt_add_of_lt_of_le`, creates two goals, and once again we use a dot to separate the proof of the first from the proof of the second."
+    },
+    {
+      "type": "p",
+      "text": "Try the following examples on your own. The example in the middle shows you that the `norm_num` tactic can be used to solve concrete numeric goals."
+    },
+    {
+      "type": "code",
+      "text": "example (h₀ : d ≤ e) : c + exp (a + d) ≤ c + exp (a + e) := by sorry\n\nexample : (0 : ℝ) < 1 := by norm_num\n\nexample (h : a ≤ b) : log (1 + exp a) ≤ log (1 + exp b) := by\n  have h₀ : 0 < 1 + exp a := by sorry\n  apply log_le_log h₀\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "From these examples, it should be clear that being able to find the library theorems you need constitutes an important part of formalization. There are a number of strategies you can use:"
+    },
+    {
+      "type": "p",
+      "text": "You can browse Mathlib in its GitHub repository."
+    },
+    {
+      "type": "p",
+      "text": "You can use the API documentation on the Mathlib web pages."
+    },
+    {
+      "type": "p",
+      "text": "You can use `Loogle <https://loogle.lean-lang.org>` to search Lean and Mathlib definitions and theorems by patterns."
+    },
+    {
+      "type": "p",
+      "text": "You can rely on Mathlib naming conventions and Ctrl-space completion in the editor to guess a theorem name (or Cmd-space on a Mac keyboard). In Lean, a theorem named `A_of_B_of_C` establishes something of the form `A` from hypotheses of the form `B` and `C`, where `A`, `B`, and `C` approximate the way we might read the goals out loud. So a theorem establishing something like `x + y ≤ ...` will probably start with `add_le`. Typing `add_le` and hitting Ctrl-space will give you some helpful choices. Note that hitting Ctrl-space twice displays more information about the available completions."
+    },
+    {
+      "type": "p",
+      "text": "If you right-click on an existing theorem name in VS Code, the editor will show a menu with the option to jump to the file where the theorem is defined, and you can find similar theorems nearby."
+    },
+    {
+      "type": "p",
+      "text": "You can use the `apply?` tactic, which tries to find the relevant theorem in the library."
+    },
+    {
+      "type": "code",
+      "text": "example : 0 ≤ a ^ 2 := by\n  -- apply?\n  exact sq_nonneg a"
+    },
+    {
+      "type": "p",
+      "text": "To try out `apply?` in this example, delete the `exact` command and uncomment the previous line. Using these tricks, see if you can find what you need to do the next example:"
+    },
+    {
+      "type": "code",
+      "text": "example (h : a ≤ b) : c - exp b ≤ c - exp a := by\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "Using the same tricks, confirm that `linarith` instead of `apply?` can also finish the job."
+    },
+    {
+      "type": "p",
+      "text": "Here is another example of an inequality:"
+    },
+    {
+      "type": "code",
+      "text": "example : 2*a*b ≤ a^2 + b^2 := by\n  have h : 0 ≤ a^2 - 2*a*b + b^2\n  calc\n    a^2 - 2*a*b + b^2 = (a - b)^2 := by ring\n    _ ≥ 0 := by apply pow_two_nonneg\n\n  calc\n    2*a*b = 2*a*b + 0 := by ring\n    _ ≤ 2*a*b + (a^2 - 2*a*b + b^2) := add_le_add (le_refl _) h\n    _ = a^2 + b^2 := by ring"
+    },
+    {
+      "type": "p",
+      "text": "Mathlib tends to put spaces around binary operations like `*` and `^`, but in this example, the more compressed format increases readability. There are a number of things worth noticing. First, an expression `s ≥ t` is definitionally equivalent to `t ≤ s`. In principle, this means one should be able to use them interchangeably. But some of Lean’s automation does not recognize the equivalence, so Mathlib tends to favor `≤` over `≥`. Second, we have used the `ring` tactic extensively. It is a real timesaver! Finally, notice that in the second line of the second `calc` proof, instead of writing `by exact add_le_add (le_refl _) h`, we can simply write the proof term `add_le_add (le_refl _) h`."
+    },
+    {
+      "type": "p",
+      "text": "In fact, the only cleverness in the proof above is figuring out the hypothesis `h`. Once we have it, the second calculation involves only linear arithmetic, and `linarith` can handle it:"
+    },
+    {
+      "type": "code",
+      "text": "example : 2*a*b ≤ a^2 + b^2 := by\n  have h : 0 ≤ a^2 - 2*a*b + b^2\n  calc\n    a^2 - 2*a*b + b^2 = (a - b)^2 := by ring\n    _ ≥ 0 := by apply pow_two_nonneg\n  linarith"
+    },
+    {
+      "type": "p",
+      "text": "How nice! We challenge you to use these ideas to prove the following theorem. You can use the theorem `abs_le'.mpr`. You will also need the `constructor` tactic to split a conjunction into two goals; see Section 3.4."
+    },
+    {
+      "type": "code",
+      "text": "example : |a*b| ≤ (a^2 + b^2)/2 := by\n  sorry\n\n#check abs_le'.mpr"
+    },
+    {
+      "type": "p",
+      "text": "If you managed to solve this, congratulations! You are well on your way to becoming a master formalizer."
+    }
+  ]
+}

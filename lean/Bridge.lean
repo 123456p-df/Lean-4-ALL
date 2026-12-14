@@ -29,17 +29,18 @@ def tacticJson (ctx : ContextInfo) (t : TacticInfo) (r : Syntax.Range) : IO Json
   let (links, placeholder) ← ({ctx with mctx := t.mctxAfter} : ContextInfo).runMetaM {} do
     let mut links := #[]
     let mut hole := false
-    for g in t.goalsBefore do
+    for g in t.goalsBefore.take 16 do
       if let some val := t.mctxAfter.getExprAssignmentCore? g then
         let val ← instantiateMVars val
         hole := hole || val.hasSorry
         let remaining ← getMVars val
-        for next in t.goalsAfter do
+        for next in t.goalsAfter.take 16 do
           if remaining.contains next then
             links := links.push (toJson #[g.name.toString, next.name.toString])
     return (links, hole)
   return Json.mkObj <| bounds r ++ [
     ("kind", toJson t.stx.getKind.toString), ("before", before), ("after", after),
+    ("beforeCount", toJson t.goalsBefore.length), ("afterCount", toJson t.goalsAfter.length),
     ("placeholder", toJson placeholder), ("links", .arr links),
     ("truncated", toJson (t.goalsBefore.length > 16 || t.goalsAfter.length > 16))]
 
@@ -74,12 +75,13 @@ structure Observations where
   terms : Array Json := #[]
   truncated : Bool := false
   hasHole : Bool := false
+  propExamples : Std.HashSet (Nat × Nat) := {}
   seenTerms : Std.HashSet (Nat × Nat) := {}
   seenSteps : Std.HashSet (Nat × Nat) := {}
 
 /-- Preserve the outer tactic attached to original source. Generated tactics
     often share the span of the macro they implement (notably rw and sorry). -/
-def observe (cs : Command.State) : IO Observations := do
+def observe (cs : Command.State) (types : Std.HashSet (Nat × Nat)) : IO Observations := do
   let out ← IO.mkRef ({} : Observations)
   for tree in cs.infoState.trees do
     tree.visitM' (preNode := fun ctx info _ => do
@@ -101,13 +103,21 @@ def observe (cs : Command.State) : IO Observations := do
           return false
         try
           let step ← tacticJson ctx t r
-          out.modify fun s => {s with steps := s.steps.push step, seenSteps := s.seenSteps.insert key}
+          out.modify fun s => {s with
+            steps := s.steps.push step
+            seenSteps := s.seenSteps.insert key
+            truncated := s.truncated || t.goalsBefore.length > 16 || t.goalsAfter.length > 16}
         catch _ => out.modify fun s => {s with truncated := true}
       | .ofTermInfo t =>
         if t.expr.hasSorry then out.modify fun s => {s with hasHole := true}
         let some r := t.stx.getRange? true | return true
         let key := (r.start.byteIdx, r.stop.byteIdx)
         if t.isBinder || now.seenTerms.contains key || r.start == r.stop then return true
+        if types.contains key then
+          try
+            if ← t.runMetaM ctx (do isProp (← instantiateMVars t.expr)) then
+              out.modify fun s => {s with propExamples := s.propExamples.insert key}
+          catch _ => pure ()
         if now.terms.size >= 300 then
           out.modify fun s => {s with truncated := true}
           return true
@@ -180,26 +190,34 @@ def check (env : Environment) (req : Request) : IO Json := do
     messages := messages.push <| Json.mkObj <| bounds range ++ [("severity", toJson "error"),
       ("line", toJson (input.fileMap.toPosition range.start).line),
       ("text", toJson "This command is unavailable in the course sandbox. Use examples, theorems, definitions, variables or #check. Course imports are preloaded.")]
-  let o ← observe cs
   let mut proofs := 0
-  let mut holes := o.hasHole
+  let mut holes := false
+  let mut types : Std.HashSet (Nat × Nat) := {}
   for cmd in state.commands do
-    if cmd.isOfKind `Lean.Parser.Command.declaration && [`Lean.Parser.Command.theorem, `Lean.Parser.Command.example].contains cmd[1].getKind then
-      proofs := proofs + 1
+    if cmd.isOfKind `Lean.Parser.Command.declaration then
+      if cmd[1].isOfKind `Lean.Parser.Command.theorem then proofs := proofs + 1
+      if cmd[1].isOfKind `Lean.Parser.Command.example then
+        -- The explicit result type of an example may be data, e.g. ℕ.
+        if let some r := cmd[1][1][1][0][1].getRange? true then
+          types := types.insert (r.start.byteIdx, r.stop.byteIdx)
     if (cmd.find? fun x => ["sorry", "admit"].contains x.getAtomVal).isSome then
       holes := true
+  let o ← observe cs types
   let bad := cs.env.constants.foldStage2 (fun flag _ ci =>
     flag || ci.type.hasSorry || (ci.value? (allowOpaque := true)).any (·.hasSorry)) false
-  let detail ← if req.symbol.isEmpty then pure .null else describe cs.env req.symbol.toName
+  let detail ← if req.symbol.isEmpty then pure .null else describe cs.env cs.scopes.head! req.symbol.toName
   return Json.mkObj [("messages", .arr messages), ("steps", .arr o.steps),
-    ("proofs", .arr o.proofs), ("terms", .arr o.terms), ("proofCount", toJson proofs),
-    ("incomplete", toJson (holes || bad)), ("limited", toJson o.truncated), ("detail", detail)]
+    ("proofs", .arr o.proofs), ("terms", .arr o.terms), ("proofCount", toJson (proofs + o.propExamples.size)),
+    ("incomplete", toJson (holes || o.hasHole || bad)), ("limited", toJson o.truncated), ("detail", detail)]
 
 def imports : Array Import := #[
   { module := `Mathlib.Data.Real.Basic }, { module := `Mathlib.Data.Nat.Prime.Basic },
   { module := `Mathlib.Tactic.Ring }, { module := `Mathlib.Tactic.Linarith },
   { module := `Mathlib.Tactic.NormNum }, { module := `Mathlib.Tactic.FieldSimp },
-  { module := `Mathlib.Tactic.Positivity }, { module := `Mathlib.Tactic.Use }
+  { module := `Mathlib.Tactic.Positivity }, { module := `Mathlib.Tactic.Use },
+  { module := `Mathlib.Analysis.SpecialFunctions.Log.Basic }, { module := `Mathlib.Tactic.NormNum.Prime },
+  { module := `Mathlib.Tactic.Abel }, { module := `Mathlib.Tactic.Contrapose },
+  { module := `Mathlib.Tactic.Push }, { module := `Mathlib.Tactic.Convert }
 ]
 
 end Course

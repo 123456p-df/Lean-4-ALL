@@ -1,0 +1,26 @@
+Lean for All — course credits
+
+Mathematics in Lean, text © 2020–2025 Jeremy Avigad and Patrick Massot.
+Source: https://github.com/leanprover-community/mathematics_in_lean/tree/dd6d752fedb14082f557913c2dccb2d4851e5173
+Online edition: https://leanprover-community.github.io/mathematics_in_lean/
+Text license: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The English text of sections 1.1 through 3.6 has been extracted from the
+pinned repository for offline reading. The snapshot's Lean toolchain is
+4.30.0 and its generated Sphinx HTML identifies itself as 4.19.0. Layout, navigation, links, list
+formatting, and code and mathematics presentation have been adapted.
+The short introductions, task prompts and interactive explanations are
+additions by Lean for All. Desktop setup instructions in the source text
+refer to the independent textbook workflow.
+
+The Lean examples and adapted exercises use MIL code under Apache License 2.0.
+See MIL-Apache-2.0.txt. Examples are selected, shortened or rewritten for the
+preloaded environment. In particular, declaration names and variable bindings
+may differ. No endorsement by the textbook authors is implied.
+
+Opening an excerpt in the editor can add variables, open namespaces, include
+earlier definitions or proofs from the corresponding MIL solutions, and
+update syntax for Lean 4.30. In 1.1 the editable version checks a string type
+in place of the desktop evaluation command. The goal transcript in 2.1 is
+displayed as output. The reader preserves the pinned example text.

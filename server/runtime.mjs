@@ -47,7 +47,7 @@ export function prepare() {
   }
   const main = at('lean/Bridge.lean')
   const inputs = [sysroot, at('lean'), ...paths]
-  const command = [lean, '-j2', '-M4096', '--run', main]
+  const command = [lean, '-j2', '-M6144', '--run', main]
   if (process.platform === 'darwin') {
     // A deny-by-default profile. No writes, network, process creation or home directory access.
     const reads = inputs.map(p => '(subpath ' + JSON.stringify(p) + ')').join('\n')

@@ -73,16 +73,20 @@ partial def view (term : Expr) (fuel := 18) (seen : List Name := []) : MetaM Jso
           let body := expanded.headBeta
           extra := [("expanded", Json.mkObj [("lean", toJson (← pretty body)),
             ("tree", ← view body (fuel - 1) (n :: seen))])]
-    if binaryNames.contains n && args.size >= 2 then
-      return node "op" n.toString #[← go args[args.size-2]!, ← go args.back!] extra
-    if [`abs, `Neg.neg, `Not, `Real.sqrt, `Set, `Real.exp, `Real.log].contains n && !args.isEmpty then
-      return node "op" n.toString #[← go args.back!] extra
-    if args.isEmpty && extra.isEmpty then return leaf (← pretty e)
+    let binary := binaryNames.contains n
+    let unary := [`abs, `Neg.neg, `Not, `Real.sqrt, `Set, `Real.exp, `Real.log].contains n
+    if args.isEmpty && extra.isEmpty && !binary && !unary then return leaf (← pretty e)
     let info ← getFunInfo fn (some args.size)
     let mut xs := #[]
     for i in [:args.size] do
       if info.paramInfo[i]?.all (·.isExplicit) then
         xs := xs.push (← go args[i]!)
+    -- Never use hidden parameters as operands or silently drop an extra
+    -- argument. In particular, (f ∘ g) x is a three-argument application.
+    if binary || unary then
+      if xs.size != (if binary then 2 else 1) then return leaf (← pretty e) "raw"
+      -- Membership.mem is declared with the container argument first.
+      return node "op" n.toString (if n == `Membership.mem then xs.reverse else xs) extra
     if xs.isEmpty && extra.isEmpty then return leaf (← pretty e) "raw"
     return node "call" n.toString xs extra
   | _ => return leaf (← pretty e) "raw"
@@ -108,7 +112,12 @@ def goalJson (id : MVarId) : MetaM Json := id.withContext do
     ("tag", toJson (← id.getTag).toString),
     ("target", ← formula (← id.getType)), ("locals", .arr (← hypotheses))]
 
-def describe (env : Environment) (name : Name) : IO Json := do
+def describe (env : Environment) (scope : Command.Scope) (requested : Name) : IO Json := do
+  -- Exported aliases such as zero_mul and open namespaces need Lean's name
+  -- resolver. Multiple candidates are not enough evidence to select one.
+  let matches' := ResolveName.resolveGlobalName env scope.opts scope.currNamespace scope.openDecls requested
+  let candidates := (matches'.filter (·.2.isEmpty) |>.map (·.1)).eraseDups
+  let [name] := candidates | return Json.null
   let some c := env.find? name | return Json.null
   let ctx : ContextInfo := { env, fileMap := default, ngen := {} }
   ctx.runMetaM {} do
@@ -145,7 +154,7 @@ def describe (env : Environment) (name : Name) : IO Json := do
       | some b => formula b
       | none => pure .null
       else pure .null
-    return Json.mkObj [("name", toJson name.toString), ("kind", toJson kind),
+    return Json.mkObj [("name", toJson requested.toString), ("canonical", toJson name.toString), ("kind", toJson kind),
       ("universes", toJson (c.levelParams.map (·.toString))),
       ("signature", toJson signature), ("module", toJson mod),
       ("line", toJson ((← findDeclarationRanges? name).map (·.range.pos.line))),
