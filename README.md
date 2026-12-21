@@ -1,4 +1,25 @@
-# Lean for All
+# Lean-4-ALL
+The LEAN tutorial that EVERYONE needed......Delivered
+
+## Start the four-chapter Practice edition
+
+The [Practice course](.local/handbook-2026-12-17/README.md) starts with natural numbers and continues through chapters 1–3 of *Mathematics in Lean*. This is the edition opened by the macOS launcher.
+
+From the repository root, on a machine with Node.js 22.18+, Lean 4.30.0 and matching compiled Mathlib packages, run the following commands. See the [setup instructions](.local/handbook-2026-12-17/README.md#prepare-a-different-machine) for Mathlib provisioning and the `LFA_PACKAGES` path.
+
+```sh
+cd .local/handbook-2026-12-17
+npm install --ignore-scripts
+npm run build
+npm run probe
+PORT=4191 npm start
+```
+
+Open [Practice](http://127.0.0.1:4191/) in your browser. Keep the Lean service on loopback. On macOS you can also use **Start Lean for All - Practice.command** in the repository root after building. Some upgrade tests need previous client builds saved separately.
+
+## Original three-chapter edition
+
+The instructions below apply to the original course at the repository root on port 4173.
 
 Study the first three chapters of [Mathematics in Lean](https://leanprover-community.github.io/mathematics_in_lean/) in one English browser workspace. Read a section, change the proof and follow its goals, definitions and theorem references. Lean 4 checks each edit on the local service. The browser needs no Lean installation, editor extension, API key or account.
 

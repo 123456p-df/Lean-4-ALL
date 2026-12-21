@@ -1,4 +1,5 @@
-.local/
+/.local/*
+!/.local/handbook-2026-12-17/
 .lake/
 node_modules/
 dist/

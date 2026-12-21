@@ -1,0 +1,140 @@
+/* The tutorial precedes the worked example and remains reachable in practice. */
+.tutorial-entry{display:flex;align-items:center;gap:13px;padding:12px 15px;margin:12px 0 10px;background:var(--lavender);border:1px solid var(--selected);border-radius:10px}
+.tutorial-entry>svg.lucide{width:26px;height:26px;color:var(--purple)}
+.tutorial-entry>div{min-width:0;overflow-wrap:anywhere}
+.tutorial-entry strong{display:flex;align-items:center;gap:5px;color:var(--ink);font-size:14px;line-height:1.4;font-weight:630}
+.tutorial-entry strong svg{color:var(--green)}
+.tutorial-entry[data-done=true]{padding-block:6px;background:var(--subtle);border-color:var(--line)}
+.tutorial-entry[data-done=true]>svg.lucide{display:none}
+.intro .tutorial-entry p{font-size:13px;margin:2px 0 0;line-height:1.5}
+.tutorial-entry .tutorial-links{margin-left:auto;flex:none;display:flex;align-items:center;flex-direction:row-reverse;gap:14px}
+.tutorial-entry button{white-space:nowrap;min-height:34px}
+.tutorial-links .link{font-size:12px;color:var(--purple-deep)}
+.tutorial-entry .run svg.lucide,.tutorial-dialog .run svg.lucide{fill:none;stroke-width:2;width:16px;height:16px}
+.tutorial-dialog{width:min(690px,96vw);max-height:94dvh;overflow:hidden}
+.tutorial-dialog .dialog-top{padding:13px 20px 13px 28px;flex:none}
+.tutorial-dialog .dialog-top .link{margin-left:auto}
+.tutorial-dialog .dialog-top h2{font:625 16px Inter;letter-spacing:-.3px}
+.tutorial-dialog .dialog-body{padding:0}
+.tutorial-page{padding:23px 32px 25px;display:grid;grid-template-columns:minmax(0,1fr);gap:15px;font-size:15px;line-height:1.65}
+.tutorial-position,.tutorial-footer,.tutorial-footer small,.tutorial-actions,.tutorial-next,.tutorial-dots{display:flex;align-items:center;gap:8px}
+.tutorial-position{font-size:12px;color:var(--muted);font-weight:560}
+.tutorial-position>span:first-child{color:var(--purple-deep)}
+.tutorial-position svg.lucide{width:13px}
+.tutorial-dots{margin-left:auto;gap:4px}
+.tutorial-dots i{height:5px;border-radius:3px;width:25px;background:var(--line)}
+.tutorial-dots i[data-active=true]{background:var(--purple)}
+.tutorial-page h3{font:570 32px/1.15 Newsreader,Georgia,serif;margin:4px 0 -4px;letter-spacing:-.85px}
+.tutorial-page h3:focus{outline:none}
+.tutorial-tip{font-weight:560;color:var(--ink)}
+.tutorial-recap{font-size:14px;min-width:0}
+.tutorial-recap summary{color:var(--purple-deep);cursor:pointer;font-weight:550;padding-block:5px;width:fit-content}
+.tutorial-recap summary:hover{text-decoration:underline}
+.tutorial-recap p{margin:5px 0 9px}
+.tutorial-page .tutorial-sample{white-space:pre-wrap;overflow-wrap:anywhere}
+.tutorial-sample,.tutorial-message pre{padding:14px 17px;line-height:1.8;color:var(--ink);background:var(--subtle);border-radius:8px;tab-size:2}
+.tutorial-sample{border-left:3px solid var(--stroke)}
+.predict{display:grid;gap:8px;min-width:0;margin:0;padding:0;border:none}
+.predict legend{font-weight:610;padding:0;margin-bottom:9px;color:var(--ink)}
+.predict button{border:1px solid var(--line);border-radius:8px;justify-content:flex-start;padding:9px 12px;gap:11px;text-align:left;min-width:0}
+.predict button:hover{border-color:var(--stroke);background:var(--lavender)}
+.predict button>span{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:5px;background:var(--subtle);font-size:12px;font-weight:570}
+.predict button>span svg.lucide{width:15px;height:15px}
+.predict button code{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.predict [data-answer=yes],.tutorial-response[data-correct=true]{background:var(--mint);color:var(--green);border-color:var(--green-line)}
+.predict [data-answer=no],.tutorial-response[data-correct=false]{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.predict [data-answer] span{background:var(--paper)}
+.tutorial-response{font-size:14px;padding:11px 15px;background:var(--subtle);border-radius:8px}
+.tutorial-feedback{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;scroll-margin-block:12px}
+.tutorial-feedback:has(>.tutorial-response:only-child:empty){margin-bottom:-12px}
+.tutorial-help{scroll-margin-block:12px}
+.tutorial-response:empty{display:none}
+.tutorial-response strong svg.lucide{vertical-align:middle}
+.tutorial-response p code{color:inherit;background:transparent;padding:0}
+.tutorial-footer,.tutorial-actions{justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line)}
+.tutorial-footer{padding:12px 30px;gap:4px 10px}
+.tutorial-footer small{gap:5px}
+.tutorial-footer small svg.lucide{width:14px}
+.tutorial-dialog .run,.tutorial-entry .run{height:auto;min-height:38px}
+.tutorial-dialog .link{min-height:32px}
+.tutorial-next{justify-content:flex-start;flex-wrap:wrap}
+.tutorial-editor{border:1px solid var(--line);overflow:hidden;border-radius:10px}
+.tutorial-editor:focus-within{border-color:var(--stroke);box-shadow:0 0 0 2px var(--selected)}
+.tutorial-editor .code-host{height:clamp(144px,23vh,210px)}
+.tutorial-editor .cm-content{padding-block:13px}
+.tutorial-actions{background:var(--subtle);padding:8px 12px}
+.tutorial-actions small{font-size:12px;color:var(--muted)}
+.tutorial-dialog .cm-tooltip.lean-suggestions{width:min(370px,90vw);max-height:min(212px,35dvh)}
+.tutorial-help,.tutorial-message{font-size:13px}
+.tutorial-help p{margin-bottom:5px}
+.tutorial-message summary{cursor:pointer;color:var(--purple-deep)}
+.tutorial-message pre{margin-top:5px}
+.tutorial-fact{display:block}
+.tutorial-changes{list-style:none;margin:0;padding:0;background:var(--subtle);border-radius:8px}
+.tutorial-changes li{display:grid;grid-template-columns:minmax(72px,33%) 16px minmax(0,1fr);font-size:13px;padding:8px 12px;gap:10px;align-items:center}
+.tutorial-changes li+li{border-top:1px solid var(--line)}
+.tutorial-changes code:first-child,.tutorial-changes svg.lucide{color:var(--purple-deep)}
+.tutorial-changes code:last-child{color:var(--ink)}
+.tutorial-changes code{overflow-wrap:anywhere;white-space:pre-wrap}
+.tutorial-index{padding:22px 28px 26px}
+.tutorial-index h3{margin:0 0 9px;font:560 29px/1.15 Newsreader,Georgia,serif;letter-spacing:-.6px}
+.tutorial-index h3:focus{outline:none}
+.tutorial-count{display:flex;align-items:center;gap:6px;margin:10px 0 16px;color:var(--green);font-weight:590;font-size:13px}
+.tutorial-group{border-top:1px solid var(--line)}
+.tutorial-group summary,.answer-disclosure summary{cursor:pointer;font-weight:600;padding:11px 3px;color:var(--ink)}
+.tutorial-group summary span{float:right;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.tutorial-group summary:hover,.answer-disclosure summary:hover{color:var(--purple)}
+.tutorial-group button,.earlier-results button{width:100%;justify-content:flex-start;text-align:left;font-weight:500;font-size:14px;line-height:1.4;min-height:42px;padding:9px 10px;gap:9px;border-radius:6px}
+.tutorial-group button>span:first-child,.earlier-results button span{flex:none;color:var(--muted);font-size:12px;width:54px;font-variant-numeric:tabular-nums}
+.tutorial-group button svg,.tutorial-group button small,.earlier-results button svg{margin-left:auto}
+.tutorial-group [data-done=true] svg{color:var(--green)}
+.tutorial-group button[aria-current],.tutorial-group button:hover,.earlier-results button:hover{background:var(--lavender);color:var(--purple-deep)}
+.tutorial-group button:last-child{margin-bottom:10px}
+.nng-hint .dialog-body>.answer-lead{margin-top:0;font-size:15px}
+.nng-hint .link{min-height:36px}
+.earlier-results,.answer-disclosure{margin-top:14px;border-top:1px solid var(--line)}
+.earlier-results{padding-top:16px}
+.earlier-results p{margin:4px 0 10px;font-size:13px}
+.answer-disclosure summary{color:var(--purple-deep);min-height:40px}
+.answer-disclosure .answer-status{margin-top:4px}
+.syntax-footer .try-tutorial{font-size:12px;min-height:34px;white-space:nowrap}
+@media(max-width:1050px){
+  .tutorial-entry .tutorial-links{display:grid;gap:2px;justify-items:center}
+  .tutorial-entry .tutorial-links .link{min-height:27px}
+}
+@media(max-width:650px){
+  .tutorial-entry{padding:11px 13px;align-items:start;gap:9px;display:grid;grid-template-columns:minmax(0,1fr)}
+  .tutorial-entry>svg.lucide{display:none}
+  .tutorial-entry .tutorial-links{margin:0;display:flex;flex-direction:row;gap:5px 13px;flex-wrap:wrap}
+  .tutorial-entry .tutorial-links .link{min-height:36px}
+  .tutorial-entry button{justify-self:start;min-height:36px}
+  .tutorial-entry .run{padding-inline:11px}
+  .tutorial-dialog .dialog-top{padding:9px 9px 9px 15px;gap:7px}
+  .tutorial-dialog .dialog-top .link{font-size:12px}
+  .tutorial-dialog .dialog-top .link svg{display:none}
+  .tutorial-dialog .dialog-top h2{font-size:14px}
+  .tutorial-index{padding:17px 15px}
+  .tutorial-group button{font-size:13px;padding-inline:5px;gap:5px}
+  .tutorial-group button>span:first-child{width:47px;font-size:11px}
+  .tutorial-group summary{font-size:13px}
+  .tutorial-count{margin-block:8px}
+  .tutorial-next button{font-size:12px}
+  .tutorial-changes li{grid-template-columns:minmax(0,1fr);gap:3px}
+  .tutorial-changes svg.lucide{display:none}
+  .tutorial-page{padding:16px;gap:12px;font-size:14px;line-height:1.55}
+  .tutorial-page h3{font-size:27px}
+  .tutorial-sample{padding:10px 11px;font-size:12.5px}
+  .tutorial-position{font-size:11px;gap:4px}
+  .tutorial-dots i{width:14px}
+  .tutorial-footer{padding:9px 16px}
+  .tutorial-footer small{font-size:11px}
+  .tutorial-editor .cm-gutters{display:none}
+  .tutorial-editor .cm-line{padding-inline:9px}
+  .tutorial-actions{padding:6px 8px}
+  .tutorial-actions small{display:none}
+}
+@media(forced-colors:active){
+  .predict [aria-pressed=true]{outline:2px solid Highlight}
+  .tutorial-dots i{border-bottom:2px solid GrayText}
+  .tutorial-dots i[data-active=true]{border-bottom-color:Highlight}
+}

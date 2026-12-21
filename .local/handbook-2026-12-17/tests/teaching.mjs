@@ -1,0 +1,211 @@
+import {openConjunction} from './host.mjs'
+import {hintAnswer} from '../src/course/hintNotes.ts'
+import {proofsFor} from '../src/course/practice.ts'
+import assert from 'node:assert/strict'
+import {browserTest,skipIntro} from './host.mjs'
+import {byId} from '../src/course/lessons.ts'
+import {levels,levelById} from '../src/course/levels.ts'
+
+await browserTest(async (browser,url)=>{
+  const page=await browser.newPage({viewport:{width:1500,height:940}})
+  const errors=[]
+  page.setDefaultTimeout(12000)
+  page.on('pageerror',e=>errors.push(e.message))
+  const el=s=>page.locator(s)
+  const btn=name=>page.getByRole('button',{name,exact:true})
+  const click=name=>btn(name).click()
+  const status=s=>el('.check-row.'+s).waitFor({timeout:45000})
+  const frame=async name=>{
+    await click(name+' animation step')
+    await el('.scene[data-moving=false]').waitFor()
+  }
+  const selectLimit=()=>el('.cm-line').filter({hasText:'cs : ConvergesTo'}).getByText('ConvergesTo',{exact:true}).click()
+  async function replace(text,name) {
+    const response=page.waitForResponse(r=>r.url()===url+'/api/check'&&r.request().postDataJSON().code===text,{timeout:45000})
+    await el('.cm-content').focus()
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.insertText(text)
+    await click('Run')
+    assert.equal((await (await response).json()).status,name)
+    await status(name)
+  }
+  const size=async node=>node.boundingBox()
+  const handle=label=>page.getByRole('separator',{name:'Resize editor '+label})
+  async function drag(node,dx,dy) {
+    await node.scrollIntoViewIfNeeded()
+    const bounds=await size(node)
+    const x=bounds.x+bounds.width/2, y=bounds.y+bounds.height/2
+    await page.mouse.move(x,y); await page.mouse.down()
+    await page.mouse.move(x+dx,y+dy,{steps:8}); await page.mouse.up()
+  }
+  try {
+    await page.goto(url)
+    await openConjunction(page)
+    await status('proved')
+    await el('nav .chapter-items button').filter({hasText:'3.6'}).click()
+    await status('proved')
+    await selectLimit()
+    await el('.convergence-meaning').waitFor()
+    assert.match(await el('.meaning-steps').innerText(),/Take any positive tolerance[\s\S]*Find a starting index[\s\S]*Keep every later term in the band/)
+    assert.match(await el('.limit-figure').innerText(),/edges do not count/)
+    assert.equal(await el('.translation-formal .source').innerText(),'ConvergesTo s a')
+    assert((await size(el('.translation-formal'))).x>(await size(el('.meaning'))).x)
+    await click('Unfold ConvergesTo')
+    assert.match(await el('.unfold pre').first().innerText(),/∀ ε > 0.*∃ N/)
+
+    await click('Proof tree')
+    await click('Next step')
+    await click('Next step')
+    const wand=page.getByRole('button',{name:/Animate have step 2$/})
+    await wand.click()
+    await el('.scene[data-effect=have]').waitFor()
+    assert.equal(await el('.have-fact').count(),0)
+    assert(await el('.have-wand').isVisible())
+    await frame('Next')
+    assert.match(await el('.have-fact').innerText(),/Auxiliary goal to prove/)
+    assert.doesNotMatch(await el('.have-fact').innerText(),/Proved/)
+    const fact=(await el('.have-fact').innerText()).normalize('NFKC').replace(/\s+/gu,'').replaceAll('∣','|')
+    assert.match(fact,/0<\|a\|\+1/)
+    assert.match(await el('.have-main').innerText(),/Main goal/)
+    await frame('Next')
+    assert.match(await el('.have-fact').innerText(),/Proved.*added to the local context[\s\S]*ha/)
+    assert(await btn('Next animation step').isDisabled())
+    await frame('Previous')
+    assert.match(await el('.have-fact').innerText(),/Auxiliary goal to prove/)
+
+    await click('Translation')
+    assert.match(await el('.meaning-steps').innerText(),/Use the tolerance already given/)
+    const source=byId('3.6').example
+    const inclusive=source.split('  intro ε')[0].replace('< ε','≤ ε')+'  sorry'
+    await replace(inclusive,'incomplete')
+    await selectLimit()
+    assert.match(await el('.meaning-steps').innerText(),/at most/)
+    assert.match(await el('.limit-figure').innerText(),/edges count/)
+    assert(!await el('.limit-edge').first().evaluate(n=>getComputedStyle(n).strokeDasharray!=='none'))
+
+    for(const [code,error,label] of [
+      ['sorry','incomplete','Admitted'],
+      ['exact False.elim (by trivial)','error','Lean rejected'],
+    ]) {
+      await replace('example : True := by\n  have h : True := by '+code+'\n  exact h',error)
+      await click('Animation')
+      if((await el('.scene').getAttribute('data-effect'))!=='have')await click('Previous tactic')
+      await el('.scene[data-effect=have]').waitFor()
+      await frame('Next')
+      await frame('Next')
+      assert.match(await el('.have-fact').innerText(),new RegExp(label))
+      assert.doesNotMatch(await el('.have-fact').innerText(),/Proved/)
+    }
+    await replace(source,'proved')
+    await click('Proof tree')
+    console.log('Translation and wand follow Lean’s real statements, including edits and failed proofs.')
+
+    const start=await size(el('.code-host'))
+    const text=await el('.cm-content').innerText()
+    await drag(handle('height'),0,64)
+    assert((await size(el('.code-host'))).height>start.height+45)
+    await drag(handle('width'),125,0)
+    assert((await size(el('.code-host'))).width>start.width+95)
+    assert.equal(await el('.cm-content').innerText(),text)
+    assert((await size(el('.info-panel'))).height>105)
+    await handle('height').press('Home')
+    assert.equal(await handle('height').getAttribute('aria-valuenow'),'130')
+    await handle('height').press('ArrowDown')
+    assert.equal(await handle('height').getAttribute('aria-valuenow'),'162')
+    await handle('height').press('End')
+    assert.equal(await handle('height').getAttribute('aria-valuenow'),'680')
+    await handle('height').press('ArrowUp')
+    assert.equal(await handle('height').getAttribute('aria-valuenow'),'648')
+    await handle('width').press('Home')
+    assert.equal(await handle('width').getAttribute('aria-valuenow'),'36')
+    await handle('width').press('End')
+    assert.equal(await handle('width').getAttribute('aria-valuenow'),'64')
+    await handle('width').press('ArrowLeft')
+    assert.equal(await handle('width').getAttribute('aria-valuenow'),'61')
+    await page.reload()
+    await status('proved')
+    assert.equal(await handle('height').getAttribute('aria-valuenow'),'648')
+    assert.equal(await handle('width').getAttribute('aria-valuenow'),'61')
+    console.log('Desktop resizes by pointer and keyboard, stays within bounds and reloads correctly.')
+
+    await click('Levels')
+    const dialog=page.getByRole('dialog',{name:'Course levels'})
+    for(const [index,chapter] of ['Natural Number Game','Introduction','Basics','Logic'].entries()){
+      await dialog.getByRole('button',{name:new RegExp(chapter)}).first().click()
+      assert.equal(await dialog.locator('.level-list button').count(), levels.filter(l=>l.section.startsWith(index+'.')).length)
+    }
+    await dialog.getByRole('button',{name:/A sequence has only one limit/}).click()
+    await status('incomplete')
+    await skipIntro(page)
+    assert.match(await el('.level-intro').innerText(),/C03 S06[\s\S]*4 proof holes/)
+    const last=levelById('3.6/27')
+    assert(await btn('Next level').isDisabled())
+    await click('Show hint')
+    const annotated=await el('.answer-code').textContent()
+    assert.equal(annotated,hintAnswer(proofsFor(last)[0]))
+    assert.equal(annotated.replace(/^ *-- .*?\n/gm,''),last.answer.replace(/^ *-- .*?\n/gm,''))
+    await click('Close')
+    await status('incomplete')
+    await skipIntro(page)
+    assert.equal(await el('progress').getAttribute('value'),'0')
+    const store=key=>page.evaluate(k=>JSON.parse(localStorage.getItem('lean-for-all.v1.'+k)),key)
+    assert.equal(await store('3.6/Textbook level/27'),null)
+    const altered=last.starter.split('-- Textbook excerpt\n')[0]+'-- Textbook excerpt\nexample : True := by trivial'
+    await replace(altered,'proved')
+    assert.match(await el('.hint.warn').innerText(),/Restore the starting statement/)
+    assert.equal(await el('progress').getAttribute('value'),'0')
+    await replace(last.answer,'proved')
+    await el('.passed').waitFor()
+    assert.equal(await el('progress').getAttribute('value'),'1')
+    await click('Previous level')
+    await status('incomplete')
+    await skipIntro(page)
+    assert.match(await el('.level-intro').innerText(),/Multiply by a sequence/)
+    await click('Next level')
+    await status('proved')
+    await page.reload()
+    await status('proved')
+    assert.equal(await store('3.6/Textbook level/27'),last.answer)
+    assert.deepEqual(await store('complete'),['3.6/27'])
+    await click('Read section')
+    assert.match(await el('.book-code[aria-current=location]').innerText(),/convergesTo_unique/)
+    await el('.book-code[aria-current=location]').getByRole('button',{name:'Open as level'}).click()
+    await status('proved')
+    assert.deepEqual(errors,[])
+    console.log('All chapter lists, the final multi-hole level, Hint, invalid credit and draft reload passed.')
+  } catch(error) {
+    await page.screenshot({path:'.local/teaching-error-'+Date.now()+'.png',fullPage:true})
+    throw error
+  }
+
+  const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1})
+  await mobile.goto(url)
+  await openConjunction(mobile)
+  await mobile.locator('.check-row.proved').waitFor({timeout:45000})
+  assert.equal(await mobile.getByRole('separator',{name:'Resize editor width'}).isVisible(),false)
+  const vertical=mobile.getByRole('separator',{name:'Resize editor height'})
+  await vertical.scrollIntoViewIfNeeded()
+  const box=await vertical.boundingBox()
+  const cdp=await mobile.context().newCDPSession(mobile)
+  const point={x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2)}
+  const heightBefore=(await mobile.locator('.code-host').boundingBox()).height
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]})
+  for(const offset of [16,32,48,64]){
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...point,y:point.y+offset}]})
+  }
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  assert((await mobile.locator('.code-host').boundingBox()).height>heightBefore+40)
+  assert(await mobile.getByRole('heading',{name:'InfoView'}).isVisible())
+  assert(await mobile.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  await mobile.getByRole('button',{name:'Levels',exact:true}).click()
+  await mobile.getByRole('dialog',{name:'Course levels'}).getByRole('button',{name:/A sequence has only one limit/}).click()
+  await mobile.locator('.check-row.incomplete').waitFor({timeout:45000})
+  await skipIntro(mobile)
+  assert(await mobile.locator('.level-footer .level-direction').first().isVisible())
+  assert.equal(await mobile.locator('.level-footer .level-neighbor').first().isVisible(),false)
+  await mobile.getByRole('button',{name:'Show hint'}).click()
+  assert(await mobile.getByRole('dialog',{name:'Hint · Complete answer'}).isVisible())
+  assert(await mobile.locator('.answer-code').evaluate(el=>el.scrollWidth<=el.clientWidth))
+  assert(await mobile.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  console.log('Mobile touch resizing, the InfoView and final-level Hint passed without horizontal page overflow.')
+})

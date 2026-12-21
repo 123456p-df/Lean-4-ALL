@@ -1,0 +1,146 @@
+{
+  "heading": "3.4. Conjunction and Iff",
+  "source": "C03_Logic.html#conjunction-and-iff",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "You have already seen that the conjunction symbol, `∧`, is used to express “and.” The `constructor` tactic allows you to prove a statement of the form `A ∧ B` by proving `A` and then proving `B`."
+    },
+    {
+      "type": "code",
+      "text": "example {x y : ℝ} (h₀ : x ≤ y) (h₁ : ¬y ≤ x) : x ≤ y ∧ x ≠ y := by\n  constructor\n  · assumption\n  intro h\n  apply h₁\n  rw [h]"
+    },
+    {
+      "type": "p",
+      "text": "In this example, the `assumption` tactic tells Lean to find an assumption that will solve the goal. Notice that the final `rw` finishes the goal by applying the reflexivity of `≤`. The following are alternative ways of carrying out the previous examples using the anonymous constructor angle brackets. The first is a slick proof-term version of the previous proof, which drops into tactic mode at the keyword `by`."
+    },
+    {
+      "type": "code",
+      "text": "example {x y : ℝ} (h₀ : x ≤ y) (h₁ : ¬y ≤ x) : x ≤ y ∧ x ≠ y :=\n  ⟨h₀, fun h ↦ h₁ (by rw [h])⟩\n\nexample {x y : ℝ} (h₀ : x ≤ y) (h₁ : ¬y ≤ x) : x ≤ y ∧ x ≠ y :=\n  have h : x ≠ y := by\n    contrapose! h₁\n    rw [h₁]\n  ⟨h₀, h⟩"
+    },
+    {
+      "type": "p",
+      "text": "Using a conjunction instead of proving one involves unpacking the proofs of the two parts. You can use the `rcases` tactic for that, as well as `rintro` or a pattern-matching `fun`, all in a manner similar to the way they are used with the existential quantifier."
+    },
+    {
+      "type": "code",
+      "text": "example {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x := by\n  rcases h with ⟨h₀, h₁⟩\n  contrapose! h₁\n  exact le_antisymm h₀ h₁\n\nexample {x y : ℝ} : x ≤ y ∧ x ≠ y → ¬y ≤ x := by\n  rintro ⟨h₀, h₁⟩ h'\n  exact h₁ (le_antisymm h₀ h')\n\nexample {x y : ℝ} : x ≤ y ∧ x ≠ y → ¬y ≤ x :=\n  fun ⟨h₀, h₁⟩ h' ↦ h₁ (le_antisymm h₀ h')"
+    },
+    {
+      "type": "p",
+      "text": "In analogy to the `obtain` tactic, there is also a pattern-matching `have`:"
+    },
+    {
+      "type": "code",
+      "text": "example {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x := by\n  have ⟨h₀, h₁⟩ := h\n  contrapose! h₁\n  exact le_antisymm h₀ h₁"
+    },
+    {
+      "type": "p",
+      "text": "In contrast to `rcases`, here the `have` tactic leaves `h` in the context. And even though we won’t use them, once again we have the computer scientists’ pattern-matching syntax:"
+    },
+    {
+      "type": "code",
+      "text": "example {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x := by\n  cases h\n  case intro h₀ h₁ =>\n    contrapose! h₁\n    exact le_antisymm h₀ h₁\n\nexample {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x := by\n  cases h\n  next h₀ h₁ =>\n    contrapose! h₁\n    exact le_antisymm h₀ h₁\n\nexample {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x := by\n  match h with\n    | ⟨h₀, h₁⟩ =>\n        contrapose! h₁\n        exact le_antisymm h₀ h₁"
+    },
+    {
+      "type": "p",
+      "text": "In contrast to using an existential quantifier, you can also extract proofs of the two components of a hypothesis `h : A ∧ B` by writing `h.left` and `h.right`, or, equivalently, `h.1` and `h.2`."
+    },
+    {
+      "type": "code",
+      "text": "example {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x := by\n  intro h'\n  apply h.right\n  exact le_antisymm h.left h'\n\nexample {x y : ℝ} (h : x ≤ y ∧ x ≠ y) : ¬y ≤ x :=\n  fun h' ↦ h.right (le_antisymm h.left h')"
+    },
+    {
+      "type": "p",
+      "text": "Try using these techniques to come up with various ways of proving of the following:"
+    },
+    {
+      "type": "code",
+      "text": "example {m n : ℕ} (h : m ∣ n ∧ m ≠ n) : m ∣ n ∧ ¬n ∣ m :=\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "You can nest uses of `∃` and `∧` with anonymous constructors, `rintro`, and `rcases`."
+    },
+    {
+      "type": "code",
+      "text": "example : ∃ x : ℝ, 2 < x ∧ x < 4 :=\n  ⟨5 / 2, by norm_num, by norm_num⟩\n\nexample (x y : ℝ) : (∃ z : ℝ, x < z ∧ z < y) → x < y := by\n  rintro ⟨z, xltz, zlty⟩\n  exact lt_trans xltz zlty\n\nexample (x y : ℝ) : (∃ z : ℝ, x < z ∧ z < y) → x < y :=\n  fun ⟨_z, xltz, zlty⟩ ↦ lt_trans xltz zlty"
+    },
+    {
+      "type": "p",
+      "text": "Recall that prefixing `z` with underscore tells Lean we don’t intend to use `z`. Otherwise Lean would output a warning saying `z` is unused."
+    },
+    {
+      "type": "p",
+      "text": "You can also use the `use` tactic:"
+    },
+    {
+      "type": "code",
+      "text": "example : ∃ x : ℝ, 2 < x ∧ x < 4 := by\n  use 5 / 2\n  constructor <;> norm_num\n\nexample : ∃ m n : ℕ, 4 < m ∧ m < n ∧ n < 10 ∧ Nat.Prime m ∧ Nat.Prime n := by\n  use 5\n  use 7\n  norm_num\n\nexample {x y : ℝ} : x ≤ y ∧ x ≠ y → x ≤ y ∧ ¬y ≤ x := by\n  rintro ⟨h₀, h₁⟩\n  use h₀\n  exact fun h' ↦ h₁ (le_antisymm h₀ h')"
+    },
+    {
+      "type": "p",
+      "text": "In the first example, the `<;>` after the `constructor` command tells Lean to use the `norm_num` tactic on both of the goals that result."
+    },
+    {
+      "type": "p",
+      "text": "In Lean, `A ↔ B` is not defined to be `(A → B) ∧ (B → A)`, but it could have been, and it behaves roughly the same way. You have already seen that you can write `h.mp` and `h.mpr` or `h.1` and `h.2` for the two directions of `h : A ↔ B`. You can also use `cases` and friends. To prove an if-and-only-if statement, you can use `constructor` or angle brackets, just as you would if you were proving a conjunction."
+    },
+    {
+      "type": "code",
+      "text": "example {x y : ℝ} (h : x ≤ y) : ¬y ≤ x ↔ x ≠ y := by\n  constructor\n  · contrapose!\n    rintro rfl\n    rfl\n  contrapose!\n  exact le_antisymm h\n\nexample {x y : ℝ} (h : x ≤ y) : ¬y ≤ x ↔ x ≠ y :=\n  ⟨fun h₀ h₁ ↦ h₀ (by rw [h₁]), fun h₀ h₁ ↦ h₀ (le_antisymm h h₁)⟩"
+    },
+    {
+      "type": "p",
+      "text": "The last proof term is inscrutable. Remember that you can use underscores while writing an expression like that to see what Lean expects."
+    },
+    {
+      "type": "p",
+      "text": "Try out the various techniques and gadgets you have just seen in order to prove the following:"
+    },
+    {
+      "type": "code",
+      "text": "example {x y : ℝ} : x ≤ y ∧ ¬y ≤ x ↔ x ≤ y ∧ x ≠ y :=\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "For a more interesting exercise, show that for any two real numbers `x` and `y`, `x^2 + y^2 = 0` if and only if `x = 0` and `y = 0`. We suggest proving an auxiliary lemma using `linarith`, `pow_two_nonneg`, and `eq_zero_of_pow_eq_zero`."
+    },
+    {
+      "type": "code",
+      "text": "theorem aux {x y : ℝ} (h : x ^ 2 + y ^ 2 = 0) : x = 0 :=\n  have h' : x ^ 2 = 0 := by sorry\n  eq_zero_of_pow_eq_zero h'\n\nexample (x y : ℝ) : x ^ 2 + y ^ 2 = 0 ↔ x = 0 ∧ y = 0 :=\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "In Lean, bi-implication leads a double-life. You can treat it like a conjunction and use its two parts separately. But Lean also knows that it is a reflexive, symmetric, and transitive relation between propositions, and you can also use it with `calc` and `rw`. It is often convenient to rewrite a statement to an equivalent one. In the next example, we use `abs_lt` to replace an expression of the form `|x| < y` by the equivalent expression `- y < x ∧ x < y`, and in the one after that we use `Nat.dvd_gcd_iff` to replace an expression of the form `m ∣ Nat.gcd n k` by the equivalent expression `m ∣ n ∧ m ∣ k`."
+    },
+    {
+      "type": "code",
+      "text": "example (x : ℝ) : |x + 3| < 5 → -8 < x ∧ x < 2 := by\n  rw [abs_lt]\n  intro h\n  constructor <;> linarith\n\nexample : 3 ∣ Nat.gcd 6 15 := by\n  rw [Nat.dvd_gcd_iff]\n  constructor <;> norm_num"
+    },
+    {
+      "type": "p",
+      "text": "See if you can use `rw` with the theorem below to provide a short proof that negation is not a nondecreasing function. (Note that `push_neg` won’t unfold definitions for you, so the `rw [Monotone]` in the proof of the theorem is needed.)"
+    },
+    {
+      "type": "code",
+      "text": "theorem not_monotone_iff {f : ℝ → ℝ} : ¬Monotone f ↔ ∃ x y, x ≤ y ∧ f x > f y := by\n  rw [Monotone]\n  push_neg\n  rfl\n\nexample : ¬Monotone fun x : ℝ ↦ -x := by\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "The remaining exercises in this section are designed to give you some more practice with conjunction and bi-implication. Remember that a partial order is a binary relation that is transitive, reflexive, and antisymmetric. An even weaker notion sometimes arises: a preorder is just a reflexive, transitive relation. For any pre-order `≤`, Lean axiomatizes the associated strict pre-order by `a < b ↔ a ≤ b ∧ ¬ b ≤ a`. Show that if `≤` is a partial order, then `a < b` is equivalent to `a ≤ b ∧ a ≠ b`:"
+    },
+    {
+      "type": "code",
+      "text": "variable {α : Type*} [PartialOrder α]\nvariable (a b : α)\n\nexample : a < b ↔ a ≤ b ∧ a ≠ b := by\n  rw [lt_iff_le_not_ge]\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "Beyond logical operations, you do not need anything more than `le_refl`, `le_trans`, and `le_antisymm`. Show that even in the case where `≤` is only assumed to be a preorder, we can prove that the strict order is irreflexive and transitive. In the second example, for convenience, we use the simplifier rather than `rw` to express `<` in terms of `≤` and `¬`. We will come back to the simplifier later, but here we are only relying on the fact that it will use the indicated lemma repeatedly, even if it needs to be instantiated to different values."
+    },
+    {
+      "type": "code",
+      "text": "variable {α : Type*} [Preorder α]\nvariable (a b c : α)\n\nexample : ¬a < a := by\n  rw [lt_iff_le_not_ge]\n  sorry\n\nexample : a < b → b < c → a < c := by\n  simp only [lt_iff_le_not_ge]\n  sorry"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+.local/
+.lake/
+node_modules/
+dist/
+*.olean
+*.ilean
+*.olean.*
+.DS_Store
+*.tsbuildinfo
+test-results/
+playwright-report/
+.env*

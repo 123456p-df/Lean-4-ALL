@@ -1,0 +1,210 @@
+{
+  "heading": "3.1. Implication and the Universal Quantifier",
+  "source": "C03_Logic.html#implication-and-the-universal-quantifier",
+  "blocks": [
+    {
+      "type": "p",
+      "text": "Consider the statement after the `#check`:"
+    },
+    {
+      "type": "code",
+      "text": "#check ∀ x : ℝ, 0 ≤ x → |x| = x"
+    },
+    {
+      "type": "p",
+      "text": "In words, we would say “for every real number `x`, if `0 ≤ x` then the absolute value of `x` equals `x`”. We can also have more complicated statements like:"
+    },
+    {
+      "type": "code",
+      "text": "#check ∀ x y ε : ℝ, 0 < ε → ε ≤ 1 → |x| < ε → |y| < ε → |x * y| < ε"
+    },
+    {
+      "type": "p",
+      "text": "In words, we would say “for every `x`, `y`, and `ε`, if `0 < ε ≤ 1`, the absolute value of `x` is less than `ε`, and the absolute value of `y` is less than `ε`, then the absolute value of `x * y` is less than `ε`.” In Lean, in a sequence of implications there are implicit parentheses grouped to the right. So the expression above means “if `0 < ε` then if `ε ≤ 1` then if `|x| < ε` …” As a result, the expression says that all the assumptions together imply the conclusion."
+    },
+    {
+      "type": "p",
+      "text": "You have already seen that even though the universal quantifier in this statement ranges over objects and the implication arrows introduce hypotheses, Lean treats the two in very similar ways. In particular, if you have proved a theorem of that form, you can apply it to objects and hypotheses in the same way. We will use as an example the following statement that we will help you to prove a bit later:"
+    },
+    {
+      "type": "code",
+      "text": "theorem my_lemma : ∀ x y ε : ℝ, 0 < ε → ε ≤ 1 → |x| < ε → |y| < ε → |x * y| < ε :=\n  sorry\n\nsection\nvariable (a b δ : ℝ)\nvariable (h₀ : 0 < δ) (h₁ : δ ≤ 1)\nvariable (ha : |a| < δ) (hb : |b| < δ)\n\n#check my_lemma a b δ\n#check my_lemma a b δ h₀ h₁\n#check my_lemma a b δ h₀ h₁ ha hb\n\nend"
+    },
+    {
+      "type": "p",
+      "text": "You have also already seen that it is common in Lean to use curly brackets to make quantified variables implicit when they can be inferred from subsequent hypotheses. When we do that, we can just apply a lemma to the hypotheses without mentioning the objects."
+    },
+    {
+      "type": "code",
+      "text": "theorem my_lemma2 : ∀ {x y ε : ℝ}, 0 < ε → ε ≤ 1 → |x| < ε → |y| < ε → |x * y| < ε :=\n  sorry\n\nsection\nvariable (a b δ : ℝ)\nvariable (h₀ : 0 < δ) (h₁ : δ ≤ 1)\nvariable (ha : |a| < δ) (hb : |b| < δ)\n\n#check my_lemma2 h₀ h₁ ha hb\n\nend"
+    },
+    {
+      "type": "p",
+      "text": "At this stage, you also know that if you use the `apply` tactic to apply `my_lemma` to a goal of the form `|a * b| < δ`, you are left with new goals that require you to prove each of the hypotheses."
+    },
+    {
+      "type": "p",
+      "text": "To prove a statement like this, use the `intro` tactic. Take a look at what it does in this example:"
+    },
+    {
+      "type": "code",
+      "text": "theorem my_lemma3 :\n    ∀ {x y ε : ℝ}, 0 < ε → ε ≤ 1 → |x| < ε → |y| < ε → |x * y| < ε := by\n  intro x y ε epos ele1 xlt ylt\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "We can use any names we want for the universally quantified variables; they do not have to be `x`, `y`, and `ε`. Notice that we have to introduce the variables even though they are marked implicit: making them implicit means that we leave them out when we write an expression using `my_lemma`, but they are still an essential part of the statement that we are proving. After the `intro` command, the goal is what it would have been at the start if we listed all the variables and hypotheses before the colon, as we did in the last section. In a moment, we will see why it is sometimes necessary to introduce variables and hypotheses after the proof begins."
+    },
+    {
+      "type": "p",
+      "text": "To help you prove the lemma, we will start you off:"
+    },
+    {
+      "type": "code",
+      "text": "theorem my_lemma4 :\n    ∀ {x y ε : ℝ}, 0 < ε → ε ≤ 1 → |x| < ε → |y| < ε → |x * y| < ε := by\n  intro x y ε epos ele1 xlt ylt\n  calc\n    |x * y| = |x| * |y| := sorry\n    _ ≤ |x| * ε := sorry\n    _ < 1 * ε := sorry\n    _ = ε := sorry"
+    },
+    {
+      "type": "p",
+      "text": "Finish the proof using the theorems `abs_mul`, `mul_le_mul`, `abs_nonneg`, `mul_lt_mul_of_pos_right ``, and ``one_mul`. Remember that you can find theorems like these using Ctrl-space completion (or Cmd-space completion on a Mac). Remember also that you can use `.mp` and `.mpr` or `.1` and `.2` to extract the two directions of an if-and-only-if statement."
+    },
+    {
+      "type": "p",
+      "text": "Universal quantifiers are often hidden in definitions, and Lean will unfold definitions to expose them when necessary. For example, let’s define two predicates, `FnUb f a` and `FnLb f a`, where `f` is a function from the real numbers to the real numbers and `a` is a real number. The first says that `a` is an upper bound on the values of `f`, and the second says that `a` is a lower bound on the values of `f`."
+    },
+    {
+      "type": "code",
+      "text": "def FnUb (f : ℝ → ℝ) (a : ℝ) : Prop :=\n  ∀ x, f x ≤ a\n\ndef FnLb (f : ℝ → ℝ) (a : ℝ) : Prop :=\n  ∀ x, a ≤ f x"
+    },
+    {
+      "type": "p",
+      "text": "In the next example, `fun x ↦ f x + g x` is the function that maps `x` to `f x + g x`. Going from the expression `f x + g x` to this function is called a lambda abstraction in type theory."
+    },
+    {
+      "type": "code",
+      "text": "example (hfa : FnUb f a) (hgb : FnUb g b) : FnUb (fun x ↦ f x + g x) (a + b) := by\n  intro x\n  dsimp\n  apply add_le_add\n  apply hfa\n  apply hgb"
+    },
+    {
+      "type": "p",
+      "text": "Applying `intro` to the goal `FnUb (fun x ↦ f x + g x) (a + b)` forces Lean to unfold the definition of `FnUb` and introduce `x` for the universal quantifier. The goal is then `(fun (x : ℝ) ↦ f x + g x) x ≤ a + b`. But applying `(fun x ↦ f x + g x)` to `x` should result in `f x + g x`, and the `dsimp` command performs that simplification. (The “d” stands for “definitional.”) You can delete that command and the proof still works; Lean would have to perform that contraction anyhow to make sense of the next `apply`. The `dsimp` command simply makes the goal more readable and helps us figure out what to do next. Another option is to use the `change` tactic by writing `change f x + g x ≤ a + b`. This helps make the proof more readable, and gives you more control over how the goal is transformed."
+    },
+    {
+      "type": "p",
+      "text": "The rest of the proof is routine. The last two `apply` commands force Lean to unfold the definitions of `FnUb` in the hypotheses. Try carrying out similar proofs of these:"
+    },
+    {
+      "type": "code",
+      "text": "example (hfa : FnLb f a) (hgb : FnLb g b) : FnLb (fun x ↦ f x + g x) (a + b) :=\n  sorry\n\nexample (nnf : FnLb f 0) (nng : FnLb g 0) : FnLb (fun x ↦ f x * g x) 0 :=\n  sorry\n\nexample (hfa : FnUb f a) (hgb : FnUb g b) (nng : FnLb g 0) (nna : 0 ≤ a) :\n    FnUb (fun x ↦ f x * g x) (a * b) :=\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "Even though we have defined `FnUb` and `FnLb` for functions from the reals to the reals, you should recognize that the definitions and proofs are much more general. The definitions make sense for functions between any two types for which there is a notion of order on the codomain. Checking the type of the theorem `add_le_add` shows that it holds of any monoid structure that respects the relevant order; the details of what that means don’t matter now, but it is worth knowing that the natural numbers, integers, rationals, and real numbers are all instances. So if we prove the theorem `fnUb_add` at that level of generality, it will apply in all these instances."
+    },
+    {
+      "type": "code",
+      "text": "variable {α : Type*} {R : Type*} [AddCommMonoid R] [PartialOrder R] [IsOrderedCancelAddMonoid R]\n\n#check add_le_add\n\ndef FnUb' (f : α → R) (a : R) : Prop :=\n  ∀ x, f x ≤ a\n\ntheorem fnUb_add {f g : α → R} {a b : R} (hfa : FnUb' f a) (hgb : FnUb' g b) :\n    FnUb' (fun x ↦ f x + g x) (a + b) := fun x ↦ add_le_add (hfa x) (hgb x)"
+    },
+    {
+      "type": "p",
+      "text": "You have already seen square brackets like these in Section Section 2.2, though we still haven’t explained what they mean. For concreteness, we will stick to the real numbers for most of our examples, but it is worth knowing that Mathlib contains definitions and theorems that work at a high level of generality."
+    },
+    {
+      "type": "p",
+      "text": "For another example of a hidden universal quantifier, Mathlib defines a predicate `Monotone`, which says that a function is nondecreasing in its arguments:"
+    },
+    {
+      "type": "code",
+      "text": "example (f : ℝ → ℝ) (h : Monotone f) : ∀ {a b}, a ≤ b → f a ≤ f b :=\n  @h"
+    },
+    {
+      "type": "p",
+      "text": "The property `Monotone f` is defined to be exactly the expression after the colon. We need to put the `@` symbol before `h` because if we don’t, Lean expands the implicit arguments to `h` and inserts placeholders."
+    },
+    {
+      "type": "p",
+      "text": "Proving statements about monotonicity involves using `intro` to introduce two variables, say, `a` and `b`, and the hypothesis `a ≤ b`. To use a monotonicity hypothesis, you can apply it to suitable arguments and hypotheses, and then apply the resulting expression to the goal. Or you can apply it to the goal and let Lean help you work backwards by displaying the remaining hypotheses as new subgoals."
+    },
+    {
+      "type": "code",
+      "text": "example (mf : Monotone f) (mg : Monotone g) : Monotone fun x ↦ f x + g x := by\n  intro a b aleb\n  apply add_le_add\n  apply mf aleb\n  apply mg aleb"
+    },
+    {
+      "type": "p",
+      "text": "When a proof is this short, it is often convenient to give a proof term instead. To describe a proof that temporarily introduces objects `a` and `b` and a hypothesis `aleb`, Lean uses the notation `fun a b aleb ↦ ...`. This is analogous to the way that an expression like `fun x ↦ x^2` describes a function by temporarily naming an object, `x`, and then using it to describe a value. So the `intro` command in the previous proof corresponds to the lambda abstraction in the next proof term. The `apply` commands then correspond to building the application of the theorem to its arguments."
+    },
+    {
+      "type": "code",
+      "text": "example (mf : Monotone f) (mg : Monotone g) : Monotone fun x ↦ f x + g x :=\n  fun _a _b aleb ↦ add_le_add (mf aleb) (mg aleb)"
+    },
+    {
+      "type": "p",
+      "text": "Here is a useful trick: if you start writing the proof term `fun a b aleb ↦ _` using an underscore where the rest of the expression should go, Lean will flag an error, indicating that it can’t guess the value of that expression. If you check the Lean InfoView window in VS Code or hover over the squiggly error marker, Lean will show you the goal that the remaining expression has to solve."
+    },
+    {
+      "type": "p",
+      "text": "You’ll notice Lean prints warnings about the above proof, saying that `a` and `b` are not used in the body of the function. This is a general mechanism that is useful for instance to avoid having unnecessary assumptions in a theorem. Here it is not really telling us anything useful. We can either disable this warning until the end of the current section by writing `set_option linter.unusedVariables false` or only in the example by writing `set_option linter.unusedVariables false in` above the example."
+    },
+    {
+      "type": "p",
+      "text": "We can also replace `a` and `b` by underscores to tell Lean we don’t want to name them. Lean will then use auto-generated inaccessible names such as `x✝`. Alternatively we can prefix our names with underscores to tell Lean we do not intend to use them."
+    },
+    {
+      "type": "p",
+      "text": "Try proving the following examples, with either tactics or proof terms:"
+    },
+    {
+      "type": "code",
+      "text": "example {c : ℝ} (mf : Monotone f) (nnc : 0 ≤ c) : Monotone fun x ↦ c * f x :=\n  sorry\n\nexample (mf : Monotone f) (mg : Monotone g) : Monotone fun x ↦ f (g x) :=\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "Here are some more examples. A function $f$ from $\\Bbb R$ to $\\Bbb R$ is said to be even if $f(-x) = f(x)$ for every $x$, and odd if $f(-x) = -f(x)$ for every $x$. The following example defines these two notions formally and establishes one fact about them. You can complete the proofs of the others."
+    },
+    {
+      "type": "code",
+      "text": "def FnEven (f : ℝ → ℝ) : Prop :=\n  ∀ x, f x = f (-x)\n\ndef FnOdd (f : ℝ → ℝ) : Prop :=\n  ∀ x, f x = -f (-x)\n\nexample (ef : FnEven f) (eg : FnEven g) : FnEven fun x ↦ f x + g x := by\n  intro x\n  calc\n    (fun x ↦ f x + g x) x = f x + g x := rfl\n    _ = f (-x) + g (-x) := by rw [ef, eg]\n\n\nexample (of : FnOdd f) (og : FnOdd g) : FnEven fun x ↦ f x * g x := by\n  sorry\n\nexample (ef : FnEven f) (og : FnOdd g) : FnOdd fun x ↦ f x * g x := by\n  sorry\n\nexample (ef : FnEven f) (og : FnOdd g) : FnEven fun x ↦ f (g x) := by\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "The first proof can be shortened using `dsimp` or `change` to get rid of the lambda abstraction. But you can check that the subsequent `rw` won’t work unless we get rid of the lambda abstraction explicitly, because otherwise it cannot find the patterns `f x` and `g x` in the expression. Contrary to some other tactics, `rw` operates on the syntactic level, it won’t unfold definitions or apply reductions for you (it has a variant called `erw` that tries a little harder in this direction, but not much harder)."
+    },
+    {
+      "type": "p",
+      "text": "You can find implicit universal quantifiers all over the place, once you know how to spot them."
+    },
+    {
+      "type": "p",
+      "text": "Mathlib includes a good library for manipulating sets. Recall that Lean does not use foundations based on set theory, so here the word set has its mundane meaning of a collection of mathematical objects of some given type `α`. If `x` has type `α` and `s` has type `Set α`, then `x ∈ s` is a proposition that asserts that `x` is an element of `s`. If `y` has some different type `β` then the expression `y ∈ s` makes no sense. Here “makes no sense” means “has no type hence Lean does not accept it as a well-formed statement”. This contrasts with Zermelo-Fraenkel set theory for instance where `a ∈ b` is a well-formed statement for both mathematical objects `a` and `b`. For instance `sin ∈ cos` is a well-formed statement in ZF. This defect of set theoretic foundations is an important motivation for not using it in a proof assistant which is meant to assist us by detecting meaningless expressions. In Lean `sin` has type `ℝ → ℝ` and `cos` has type `ℝ → ℝ` which is not equal to `Set (ℝ → ℝ)`, even after unfolding definitions, so the statement `sin ∈ cos` makes no sense. One can also use Lean to work on set theory itself. For instance the independence of the continuum hypothesis from the axioms of Zermelo-Fraenkel has been formalized in Lean. But such a meta-theory of set theory is completely beyond the scope of this book."
+    },
+    {
+      "type": "p",
+      "text": "If `s` and `t` are of type `Set α`, then the subset relation `s ⊆ t` is defined to mean `∀ {x : α}, x ∈ s → x ∈ t`. The variable in the quantifier is marked implicit so that given `h : s ⊆ t` and `h' : x ∈ s`, we can write `h h'` as justification for `x ∈ t`. The following example provides a tactic proof and a proof term justifying the reflexivity of the subset relation, and asks you to do the same for transitivity."
+    },
+    {
+      "type": "code",
+      "text": "variable {α : Type*} (r s t : Set α)\n\nexample : s ⊆ s := by\n  intro x xs\n  exact xs\n\ntheorem Subset.refl : s ⊆ s := fun _x xs ↦ xs\n\ntheorem Subset.trans : r ⊆ s → s ⊆ t → r ⊆ t := by\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "Just as we defined `FnUb` for functions, we can define `SetUb s a` to mean that `a` is an upper bound on the set `s`, assuming `s` is a set of elements of some type that has an order associated with it. In the next example, we ask you to prove that if `a` is a bound on `s` and `a ≤ b`, then `b` is a bound on `s` as well."
+    },
+    {
+      "type": "code",
+      "text": "variable {α : Type*} [PartialOrder α]\nvariable (s : Set α) (a b : α)\n\ndef SetUb (s : Set α) (a : α) :=\n  ∀ x, x ∈ s → x ≤ a\n\nexample (h : SetUb s a) (h' : a ≤ b) : SetUb s b :=\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "We close this section with one last important example. A function $f$ is said to be injective if for every $x_1$ and $x_2$, if $f(x_1) = f(x_2)$ then $x_1 = x_2$. Mathlib defines `Function.Injective f` with `x₁` and `x₂` implicit. The next example shows that, on the real numbers, any function that adds a constant is injective. We then ask you to show that multiplication by a nonzero constant is also injective, using the lemma name in the example as a source of inspiration. Recall you should use Ctrl-space completion after guessing the beginning of a lemma name."
+    },
+    {
+      "type": "code",
+      "text": "open Function\n\nexample (c : ℝ) : Injective fun x ↦ x + c := by\n  intro x₁ x₂ h'\n  exact (add_left_inj c).mp h'\n\nexample {c : ℝ} (h : c ≠ 0) : Injective fun x ↦ c * x := by\n  sorry"
+    },
+    {
+      "type": "p",
+      "text": "Finally, show that the composition of two injective functions is injective:"
+    },
+    {
+      "type": "code",
+      "text": "variable {α : Type*} {β : Type*} {γ : Type*}\nvariable {g : β → γ} {f : α → β}\n\nexample (injg : Injective g) (injf : Injective f) : Injective fun x ↦ g (f x) := by\n  sorry"
+    }
+  ]
+}

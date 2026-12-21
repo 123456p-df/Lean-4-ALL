@@ -1,0 +1,30 @@
+# Practice Handbook edition
+
+**已验证（非核心未验证 0 项）** · December 17, 2026. The [H1–H8 acceptance criteria](../SPEC.md#2026-12-17--handbook-and-first-proofs) apply to the English Practice edition on this Mac. The working copy is `.local/handbook-2026-12-17` in the main project. Open the [running course](http://127.0.0.1:4191/) or double-click **Start Lean for All - Practice.command**. The [learner guide](../README.md#find-a-theorem-and-write-a-proof) covers the controls.
+
+## Runtime checks
+
+The [full verification run](../.local/handbook-verify-02.log) exited 0. It included the production build, Lean 4.30.0, 35 Node tests, the macOS isolation comparison and the Chrome suites. The 182 reader blocks produced 86 proved, 68 incomplete, 27 checked and one transcript. The supplied 77 level statements and 114 individual answers were checked independently. A fresh browser profile visited all 114 targets, compared each recommendation row, initial tree, exercise restriction and tutorial link, viewed 50 syntax examples, submitted every answer, then reloaded and recovered 77 distinct awards. The course run recorded no browser or network errors.
+
+| Core item | Evidence |
+| --- | --- |
+| H1 | [Course policy](../tests/practice.mjs) checks the reference answers and practice limits. [Early practice](../tests/early-practice.mjs) tests nested automation, comments, manual steps and navigation during a check. Of the 52 early proofs, seven explicitly teach a named shortcut. |
+| H2 | [Initial goals](../tests/initial-goals.mjs) covers blank `by`, term holes, first-step errors, named assumptions and a second unfinished declaration. [Starting goal](../.local/initial-goal.png) shows a checked statement with no manufactured step. |
+| H3 | [Handbook](../tests/handbook-content.mjs) and [binder checks](../tests/argument-order.mjs) cover 127 documents, 387 references, 177 type entries including 137 shared declarations, 13 worked examples and all usage notes. [Desktop](../.local/handbook-desktop.png) and [phone](../.local/handbook-phone.png) show argument order, the result and examples. Live checks included an unlisted name and two different helpers named `aux`. |
+| H4 | [Editor tests](../tests/editor-input.mjs) cover pointer and keyboard input, local hypotheses, escaping, preferences, square brackets, undo and symbol entry. See [desktop](../.local/suggest.png) and [phone](../.local/suggest-phone.png). |
+| H5 | [Tutorial](../tests/calc-tutorial.mjs) checks all ten relevant targets, syntax, handbook and guide access, real errors, bypass, a misleading underscore, accepted calculations and return to the original draft. [Phone result](../.local/calc-phone.png). |
+| H6 | [Motion tests](../tests/quick-animation.mjs) sample the transition from a single advance, the impact and polynomial comparison, six detailed simp rewrites, missing trace, replay and reduced motion. The earlier [teaching checks](../tests/feedback.mjs) also run in the full suite. |
+| H7 | [Definition checks](../tests/definition-uses.mjs) cover separate arguments, repeated sources, negation, nested absolute value and a changed inequality. [Desktop](../.local/definitions-desktop.png) and [phone](../.local/definitions-phone.png) show the selected application and its origins. |
+| H8 | [Live results](../.local/live-6M7t5P/result.json), [reopen requests](../.local/reuse-GBkMFm9d/opened) and [upgrade results](../.local/upgrade-rEaJ2X/result.json) document the local cutover and persistence checks. |
+
+## Review and launch
+
+The first full run exposed a proof-tree root obscured by the new context. The tree now fits short proofs within the measured space. Independent review also checked compact types, selection across declarations and calc syntax. Lean now prints the visible telescope, the active declaration follows the edit or error location, and the tutorial checks actual linked steps. The reviewer rechecked the fixes and their test evidence. The final full run included the original click, zoom and Explorer checks.
+
+Only the release directory changed in the installed launcher. Its [previous version](../.local/backup/Start%20Lean%20for%20All%20-%20Practice.command) retains executable permissions. The old 4191 process matched the previous release's directory, executable, version, HTML, JavaScript and CSS before shutdown. Independent JavaScript and CSS mismatches both kept their listener without opening a browser. macOS opened the installed launcher, which started the new release under PID 97150 and wrote `.local/launcher-practice/server.aNLUSzun` in the main project. PIDs and log names describe this run only. Two subsequent invocations recorded the same address and reused the process with no new server log. Processes on 4187 and 4188 remained unchanged.
+
+The running service matched all three assets byte for byte and returned proved, error and incomplete for real submissions. The [live test](../tests/live.mjs) also checked the new bridge fields, tree, search and one level award for two proofs. The [upgrade test](../tests/practice-upgrade.mjs) loaded the earlier client assets in an isolated Chrome profile against the same running service, earned an old `simp` award, completed one part of a two-proof level and saved a draft in the other. After reload into the new client, 13 saved entries matched, including the draft, location, theme, syntax history and prior credit. Completing the second part brought the total to two awards. The test did not inspect a personal browser profile.
+
+## Scope
+
+The local index covers this course. Full-name queries depend on the imports and declarations in the current document. Completion suggests names and syntax. It cannot produce arbitrary proofs. Testing covered the prepared Mac, local Lean, desktop Chrome and narrow Chrome viewports. Physical phones, other browsers, Linux, new dependency installation and public hosting are outside this acceptance. The service stays on loopback. The current session had no Memorix interface. This record and the project progress log carry the handoff.
