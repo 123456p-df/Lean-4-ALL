@@ -65,7 +65,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: '2.3', title: 'Using Theorems and Lemmas', short: 'Theorems and Lemmas',
-    summary: 'Transitivity joins two inequalities. Apply ~le_trans~ to ~hab~ first. Lean asks for the missing link between $b$ and $c$.',
+    summary: 'Join two inequalities with ~le_trans~. Give Lean ~hab~ first, then prove the remaining inequality $b ≤ c$.',
     example: `example (a b c : ℝ) (hab : a ≤ b)
     (hbc : b ≤ c) : a ≤ c := by
   apply le_trans hab
@@ -110,10 +110,9 @@ export const lessons: Lesson[] = [
   {
     id: '3.1', title: 'Implication and the Universal Quantifier', short: 'Implication and Forall',
     summary: 'To prove an implication, assume its premise. The tactic ~intro~ names that assumption in the local context, leaving the conclusion as the new goal.',
-    example: `example (P Q : Prop) : P → Q → P := by
+    example: `example (P Q : Prop) (f : P → Q) : P → Q := by
   intro hp
-  intro hq
-  exact hp`,
+  exact f hp`,
     symbol: 'le_refl',
     task: 'Prove that every natural number is at most itself.',
     starter: 'example : ∀ n : ℕ, n ≤ n := by',

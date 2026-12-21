@@ -64,6 +64,7 @@ test('B · exact Lean assignments, before and after, anchor offsets and failure'
   assert.equal(buildForest([{...head,links:[]},left,right]),null)
   const bad=await check(code.replace('exact hq','exact hp'),'error')
   assert(bad.steps.at(-1).failed)
+  assert.equal(buildForest(bad.steps)?.[0].next[1].state,'error')
   assert(bad.messages.some(m=>m.severity==='error'&&m.line===6))
   const admitted=await check(code.replace('exact hq','sorry'),'incomplete')
   assert.equal(buildForest(admitted.steps)[0].next[1].state,'admitted')
@@ -161,6 +162,32 @@ test('E · source signature, real premises, references and course links',async()
   for(const name of names){
     const found=await check('','checked',name)
     assert.equal(found.detail?.name,name)
+  }
+})
+
+test('D · a proof term has a proposition without manufactured tactic steps',async()=>{
+  const code='theorem pairUp (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := ⟨hp,hq⟩\nexample (x : ℝ) : x = x := rfl'
+  const result=await check(code,'proved')
+  assert.equal(result.steps.length,0)
+  assert.equal(result.statements.length,2)
+  const [thm,ex]=result.statements
+  assert.equal(code.slice(thm.from,thm.to),'P ∧ Q')
+  assert.equal(thm.result.lean,'P ∧ Q')
+  assert.match(thm.statement.lean,/P → Q → P ∧ Q/)
+  assert.deepEqual(thm.locals.map(h=>h.name),['P','Q','hp','hq'])
+  assert.match(ex.statement.lean,/∀.*x.*ℝ.*x = x/)
+})
+
+test('D · sets and group inverses keep their argument order',async()=>{
+  for (const [statement,expected] of [
+    ['(s t : Set ℝ) : s ∩ t ⊆ s ∪ t','s \\cap t \\subseteq s \\cup t'],
+    ["(f : ℝ → ℝ) (s : Set ℝ) : f ⁻¹' s = s",'{f}^{-1}\\left(s\\right) = s'],
+    ["(f : ℝ → ℝ) (s : Set ℝ) : f '' s ⊆ Set.range f",'f\\left(s\\right) \\subseteq \\operatorname{range}\\left(f\\right)'],
+    ['(a : ℝ) : a ∈ {x : ℝ | x > 0}','a \\in \\left\\{x \\in \\mathbb{R} \\mid x > 0\\right\\}'],
+    ['(a b : ℝ) : a⁻¹ = b⁻¹','{a}^{-1} = {b}^{-1}']
+  ]) {
+    const r=await check('example '+statement+' := by sorry','incomplete')
+    assert.equal(tex(r.steps[0].before[0].target.tree),expected)
   }
 })
 

@@ -34,7 +34,9 @@ export function buildForest(steps:Step[]):TreeItem[] | null {
     if (s.failed || s.placeholder) {
       // A term can admit one conjunct and leave another as an open mvar.
       // Keep the complete before/after snapshots instead of a false leaf.
-      if (s.after.some(g=>!rest.some(r=>r.id===g.id)) || rest.some(g=>!s.after.some(r=>r.id===g.id))) return null
+      const unchanged=(g:Goal)=>s.failed && g.id===focus.id && g.target.lean===focus.target.lean
+      if (s.after.some(g=>!unchanged(g)&&!rest.some(r=>r.id===g.id)) ||
+          rest.some(g=>!s.after.some(r=>r.id===g.id))) return null
       item.state=s.failed?'error':'admitted'
       if (s.failed && i<steps.length-1) return null
       continue

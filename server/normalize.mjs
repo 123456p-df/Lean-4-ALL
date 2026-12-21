@@ -47,7 +47,7 @@ export function normalize(code, raw) {
     messages.some(m => m.severity === 'warning' && m.text.includes("uses `sorry`"))
   const status = errors.length ? 'error' : incomplete ? 'incomplete' : raw.proofCount ? 'proved' : 'checked'
   return {
-    status, messages: messages.filter(m => !m.trace), steps, proofs,
+    status, messages: messages.filter(m => !m.trace), steps, proofs, statements:raw.statements.map(range),
     terms: raw.terms.map(range), limited: raw.limited, detail: raw.detail
   }
 }

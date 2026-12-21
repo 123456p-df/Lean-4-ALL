@@ -40,7 +40,7 @@ partial def view (term : Expr) (fuel := 18) (seen : List Name := []) : MetaM Jso
   let go := fun (a : Expr) => view a (fuel - 1) seen
   match e with
   | .forallE n dom body bi =>
-    if !body.hasLooseBVars && (← isProp dom) then
+    if !body.hasLooseBVars && (← isProp dom) && (← isProp e) then
       return node "op" "implies" #[← go dom, ← go body]
     if !body.hasLooseBVars && !(← isProp e) then
       return node "op" "arrow" #[← go dom, ← go body]
@@ -74,7 +74,7 @@ partial def view (term : Expr) (fuel := 18) (seen : List Name := []) : MetaM Jso
           extra := [("expanded", Json.mkObj [("lean", toJson (← pretty body)),
             ("tree", ← view body (fuel - 1) (n :: seen))])]
     let binary := binaryNames.contains n
-    let unary := [`abs, `Neg.neg, `Not, `Real.sqrt, `Set, `Real.exp, `Real.log].contains n
+    let unary := [`abs, `Neg.neg, `Inv.inv, `Not, `Real.sqrt, `Set, `Real.exp, `Real.log].contains n
     if args.isEmpty && extra.isEmpty && !binary && !unary then return leaf (← pretty e)
     let info ← getFunInfo fn (some args.size)
     let mut xs := #[]
@@ -130,6 +130,7 @@ def describe (env : Environment) (scope : Command.Scope) (requested : Name) : IO
       | .defnInfo _ => "definition"
       | .axiomInfo _ => "axiom"
       | .inductInfo _ => "inductive"
+      | .ctorInfo _ => "constructor"
       | _ => "constant"
     let body := c.value? (allowOpaque := true)
     let deps := (body.map (·.getUsedConstants)).getD #[] |>.filter fun n =>

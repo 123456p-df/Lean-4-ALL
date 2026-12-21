@@ -52,6 +52,18 @@ def initialJson (ctx : ContextInfo) (t : TacticInfo) (r : Syntax.Range) : IO Jso
     let full ← mkForallFVars fvars (← g.getType)
     return Json.mkObj <| bounds r ++ [("goal", ← goalJson g), ("statement", ← formula full)]
 
+/-- A proposition may have a term proof and no tactic state. Record its type
+    in the declaration's own local context independently of proof steps. -/
+def statementJson (ctx : ContextInfo) (t : TermInfo) (r : Syntax.Range) : IO Json :=
+  t.runMetaM ctx do
+    let e ← instantiateMVars t.expr
+    unless ← isProp e do return .null
+    let vars := (← getLCtx).foldl (fun a d =>
+      if d.isImplementationDetail || d.isAuxDecl then a else a.push d.toExpr) #[]
+    let full ← mkForallFVars vars e
+    return Json.mkObj <| bounds r ++ [("locals", .arr (← hypotheses)),
+      ("result", ← formula e), ("statement", ← formula full)]
+
 def termJson (ctx : ContextInfo) (t : TermInfo) (r : Syntax.Range) : IO Json :=
   t.runMetaM ctx do
     let e ← instantiateMVars t.expr
@@ -72,6 +84,7 @@ def termJson (ctx : ContextInfo) (t : TermInfo) (r : Syntax.Range) : IO Json :=
 structure Observations where
   steps : Array Json := #[]
   proofs : Array Json := #[]
+  statements : Array Json := #[]
   terms : Array Json := #[]
   truncated : Bool := false
   hasHole : Bool := false
@@ -81,7 +94,7 @@ structure Observations where
 
 /-- Preserve the outer tactic attached to original source. Generated tactics
     often share the span of the macro they implement (notably rw and sorry). -/
-def observe (cs : Command.State) (types : Std.HashSet (Nat × Nat)) : IO Observations := do
+def observe (cs : Command.State) (types : Std.HashMap (Nat × Nat) Bool) : IO Observations := do
   let out ← IO.mkRef ({} : Observations)
   for tree in cs.infoState.trees do
     tree.visitM' (preNode := fun ctx info _ => do
@@ -113,10 +126,13 @@ def observe (cs : Command.State) (types : Std.HashSet (Nat × Nat)) : IO Observa
         let some r := t.stx.getRange? true | return true
         let key := (r.start.byteIdx, r.stop.byteIdx)
         if t.isBinder || now.seenTerms.contains key || r.start == r.stop then return true
-        if types.contains key then
+        if let some isExample := types[key]? then
           try
-            if ← t.runMetaM ctx (do isProp (← instantiateMVars t.expr)) then
-              out.modify fun s => {s with propExamples := s.propExamples.insert key}
+            let decl ← statementJson ctx t r
+            if decl != .null then
+              out.modify fun s => {s with
+                propExamples := if isExample then s.propExamples.insert key else s.propExamples
+                statements := s.statements.push decl }
           catch _ => pure ()
         if now.terms.size >= 300 then
           out.modify fun s => {s with truncated := true}
@@ -192,21 +208,24 @@ def check (env : Environment) (req : Request) : IO Json := do
       ("text", toJson "This command is unavailable in the course sandbox. Use examples, theorems, definitions, variables or #check. Course imports are preloaded.")]
   let mut proofs := 0
   let mut holes := false
-  let mut types : Std.HashSet (Nat × Nat) := {}
+  let mut types : Std.HashMap (Nat × Nat) Bool := {}
   for cmd in state.commands do
     if cmd.isOfKind `Lean.Parser.Command.declaration then
-      if cmd[1].isOfKind `Lean.Parser.Command.theorem then proofs := proofs + 1
+      if cmd[1].isOfKind `Lean.Parser.Command.theorem then
+        proofs := proofs + 1
+        if let some r := cmd[1][2][1][1].getRange? true then
+          types := types.insert (r.start.byteIdx, r.stop.byteIdx) false
       if cmd[1].isOfKind `Lean.Parser.Command.example then
         -- The explicit result type of an example may be data, e.g. ℕ.
         if let some r := cmd[1][1][1][0][1].getRange? true then
-          types := types.insert (r.start.byteIdx, r.stop.byteIdx)
+          types := types.insert (r.start.byteIdx, r.stop.byteIdx) true
     if (cmd.find? fun x => ["sorry", "admit"].contains x.getAtomVal).isSome then
       holes := true
   let o ← observe cs types
   let bad := cs.env.constants.foldStage2 (fun flag _ ci =>
     flag || ci.type.hasSorry || (ci.value? (allowOpaque := true)).any (·.hasSorry)) false
   let detail ← if req.symbol.isEmpty then pure .null else describe cs.env cs.scopes.head! req.symbol.toName
-  return Json.mkObj [("messages", .arr messages), ("steps", .arr o.steps),
+  return Json.mkObj [("messages", .arr messages), ("steps", .arr o.steps), ("statements", .arr o.statements),
     ("proofs", .arr o.proofs), ("terms", .arr o.terms), ("proofCount", toJson (proofs + o.propExamples.size)),
     ("incomplete", toJson (holes || o.hasHole || bad)), ("limited", toJson o.truncated), ("detail", detail)]
 

@@ -10,6 +10,7 @@ export type Formula = { lean: string, tree: MathNode }
 export type Hypothesis = { name: string, type: Formula, isProp: boolean }
 export type Goal = { id: string, tag: string, target: Formula, locals: Hypothesis[] }
 export type Proof = Span & { statement: Formula, goal: Goal }
+export type Statement = Span & { statement: Formula, result: Formula, locals: Hypothesis[] }
 export type Rewrite = {rule: string, before: string, after: string}
 export type Step = Span & {
   kind: string, tactic: string, before: Goal[], after: Goal[], failed: boolean,
@@ -28,7 +29,7 @@ export type Declaration = {
 }
 export type Result = {
   version: string, elapsed: number, messages: Diagnostic[], steps: Step[], proofs: Proof[],
-  terms: Term[], limited: boolean, detail: Declaration | null,
+  terms: Term[], statements: Statement[], limited: boolean, detail: Declaration | null,
   status: 'proved'|'checked'|'incomplete'|'error'
 }
 export type View = 'Proof tree' | 'Animation' | 'Translation' | 'Explorer'

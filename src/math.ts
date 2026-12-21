@@ -84,6 +84,7 @@ export function tex(n:MathNode, open = new Set<string>(), key = '0', parent = 0,
       case 'HDiv.hDiv': return '\\frac{'+arg(0)+'}{'+arg(1)+'}'
       case 'HPow.hPow': return wrap('{'+arg(0,10)+'}^{'+arg(1)+'}',9)
       case 'Neg.neg': return wrap('-'+arg(0,8),8)
+      case 'Inv.inv': return wrap('{'+arg(0,10)+'}^{-1}',9)
       case 'Not': return wrap('\\neg '+arg(0,8),8)
       case 'abs': return '\\left|'+arg(0)+'\\right|'
       case 'Set': return '\\mathcal{P}'+parens(arg(0))
@@ -99,6 +100,14 @@ export function tex(n:MathNode, open = new Set<string>(), key = '0', parent = 0,
     const seq = args[0].kind === 'lambda' ? tex(args[0].args![1],open,key+'.0.1') : arg(0)+'_{n}'
     return wrap(seq+' \\to '+arg(1),2)
   }
+  if (n.kind==='call' && n.name==='setOf' && args.length===1 && args[0].kind==='lambda'){
+    const [domain,condition]=args[0].args!
+    return '\\left\\{'+nameTex(args[0].name)+' \\in '+tex(domain,open,key+'.0.0',0,interactive)+
+      ' \\mid '+tex(condition,open,key+'.0.1',0,interactive)+'\\right\\}'
+  }
+  if (n.kind==='call' && n.name==='Set.image' && args.length===2)return arg(0,10)+parens(arg(1))
+  if (n.kind==='call' && n.name==='Set.preimage' && args.length===2)return '{'+arg(0,10)+'}^{-1}'+parens(arg(1))
+  if (n.kind==='call' && n.name==='Set.range' && args.length===1)return '\\operatorname{range}'+parens(arg(0))
   return nameTex(n.name) + (args.length ? parens(args.map((_,i)=>arg(i)).join(', ')) : '')
 }
 
@@ -132,6 +141,6 @@ export function formulaLines(tree:MathNode, open:Set<string>):string[] {
     key+='.1'
     n=n.args[1]
   }
-  lines.push(prefix+tex(n,open,key,0,true))
+  lines.push(prefix+tex(n,open,key,!prefix&&lines.at(-1)?.endsWith('\\implies')?2:0,true))
   return lines
 }

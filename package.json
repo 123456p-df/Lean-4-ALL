@@ -3,14 +3,21 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.18.0" },
   "scripts": {
     "build": "tsc --noEmit && node scripts/build.mjs",
     "start": "node server/index.mjs",
     "dev": "node scripts/build.mjs --watch",
     "probe": "node scripts/probe.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test:phase0": "node tests/phase0.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:study": "node tests/study.mjs",
+    "test:book": "node tests/book.mjs",
+    "test:isolation": "node tests/isolation.mjs",
+    "test:screens": "node tests/screens.mjs",
+    "verify": "npm run build && npm run probe && npm run test:phase0 && npm test && npm run test:isolation && npm run test:book && npm run test:browser && npm run test:study"
   },
   "dependencies": {
     "react": "^19.2.0",
