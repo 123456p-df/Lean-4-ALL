@@ -25,7 +25,17 @@ Study the first three chapters of [Mathematics in Lean](https://leanprover-commu
 
 ## Open the course
 
-On the prepared Mac, run the following from this directory if the site is not already running.
+On a prepared Mac, double-click [Start Lean for All.command](Start%20Lean%20for%20All.command).
+It opens the current animation version at `127.0.0.1:4218` when that local
+package is installed. After setup in a fresh checkout, the same launcher opens
+the course on port 4173.
+
+To choose a different local mode, run the launcher from Terminal with
+`animation`, `practice`, `classroom` or `course`. The first three use their
+existing local packages. For the full list, run
+`./'Start Lean for All.command' --help`.
+
+For a direct course start without the launcher, run the following from this directory.
 
 ```sh
 npm start
@@ -57,7 +67,7 @@ npm run probe
 npm start
 ```
 
-The host checks the Lean version, Mathlib toolchain and Mathlib Git revision at startup. Keep the package Git metadata. A missing or mismatched installation must be corrected on the service host. Read [deployment and isolation](docs/deployment.md) before changing environments. Serve locally only. A static file host cannot run Lean.
+The host checks the Lean version, Mathlib toolchain and Mathlib Git revision at startup. Keep the package Git metadata. A missing or mismatched installation must be corrected on the service host. Read the [service architecture](misc/ARCHITECTURE.md#service-and-proof-evidence) before changing environments. Serve locally only. A static file host cannot run Lean.
 
 ## Develop and verify
 
@@ -83,4 +93,8 @@ The service preloads a course-specific selection from Mathlib. It accepts exampl
 
 **Course material** · [Pinned Mathematics in Lean](https://github.com/leanprover-community/mathematics_in_lean/tree/dd6d752fedb14082f557913c2dccb2d4851e5173), Jeremy Avigad and Patrick Massot, [CC BY 4.0 text](https://creativecommons.org/licenses/by/4.0/) and [Apache 2.0 code](public/licenses/MIL-Apache-2.0.txt). [Credits and adaptations](public/licenses/NOTICE.txt) cover the reader and editable excerpts. The build emits software and font notices in `dist/licenses/third-party.txt`. The course, scripts, fonts and math rendering work from the local service without a CDN. The links to current upstream text and source code require internet access.
 
-[Scope](SPEC.md) · [Architecture](ARCHITECTURE.md) · [Decisions](DECISIONS.md) · [Research](docs/research.md) · [Delivery evidence and limits](docs/delivery.md) · [Progress](PROGRESS.md)
+## License and contributions
+
+Original Lean for All code is licensed under [Apache License 2.0](LICENSE), with attribution to 123456p-df in [NOTICE](NOTICE). The adapted course content carries its upstream licenses and credits in [the course notice](public/licenses/NOTICE.txt). See the [contribution guide](.github/CONTRIBUTING.md) before opening a pull request.
+
+[Project notes](misc/) · [Scope](misc/SPEC.md) · [Architecture](misc/ARCHITECTURE.md) · [Decisions](misc/DECISIONS.md) · [Research](docs/research.md) · [Progress](misc/PROGRESS.md)

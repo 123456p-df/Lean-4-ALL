@@ -4,7 +4,7 @@
 
 Beginning Lean users have to reconcile symbolic definitions, proof states and English prose. The user describes losing the structure of goals and the meaning of a sequence limit while doing exercises. Reading [MIL](https://leanprover-community.github.io/mathematics_in_lean/) beside [Lean4Web](https://github.com/leanprover-community/lean4web) is the inexpensive alternative. It leaves learners to connect the history of each goal to an instantiated definition themselves. [Lean4Game](https://github.com/leanprover-community/lean4game) offers guided levels. This project tests the value of linking the three representations in one editable MIL lesson. Learning benefit remains a hypothesis pending learner feedback.
 
-Two main risks are losing branch identity in composite tactics and misrepresenting elaborated expressions as textbook notation. Proceed with a verified slice, require explicit fallbacks for both, and revisit if Lean cannot supply the needed evidence. No paid services or public execution. See [research](docs/research.md).
+Two main risks are losing branch identity in composite tactics and misrepresenting elaborated expressions as textbook notation. Proceed with a verified slice, require explicit fallbacks for both, and revisit if Lean cannot supply the needed evidence. No paid services or public execution. See [research](../docs/research.md).
 
 ## D-002 · 2026-12-14 · English and aligned dependencies
 
