@@ -1,0 +1,14 @@
+Lean for All
+Copyright 2026 123456p-df
+
+Original project code is licensed under the Apache License, Version 2.0.
+See LICENSE for the license text.
+
+This project includes adapted material from Mathematics in Lean by Jeremy
+Avigad and Patrick Massot. The textbook text is licensed under Creative
+Commons Attribution 4.0 International. The upstream Lean examples are
+licensed under Apache License 2.0. See public/licenses/NOTICE.txt for the
+source, attribution and descriptions of the adaptations, and
+public/licenses/MIL-Apache-2.0.txt for the upstream code license.
+
+Bundled dependencies and fonts retain their own license notices.

@@ -1,6 +1,6 @@
 # Lean for All
 
-English browser learning environment for the first three chapters of Mathematics in Lean. Begin with Memorix project context when available, then PROGRESS.md (latest), TASKS.md, git log --oneline -10 and the smoke check in README.md. Read VISION.md and SPEC.md for goals, ARCHITECTURE.md and DECISIONS.md for implementation boundaries.
+English browser learning environment for the first three chapters of Mathematics in Lean. Begin with Memorix project context when available, then misc/PROGRESS.md (latest), misc/TASKS.md, git log --oneline -10 and the smoke check in README.md. Read misc/VISION.md and misc/SPEC.md for goals, and misc/ARCHITECTURE.md and misc/DECISIONS.md for implementation boundaries.
 
 Respect user scope. Work inside this folder, preserve originals, never delete files, and append to cleaning-log.md. Only read preinstalled toolchains, development dependencies, browser resources and relevant skills with the user's authorization. Never expose a Lean endpoint publicly. Keep mathematical claims tied to Lean data.
 <!-- delivery-rules v1.0 -->
